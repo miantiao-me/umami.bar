@@ -4,6 +4,10 @@
 
 在 [Metrix.Bar](https://metrix.bar/) 菜单栏、刘海屏（Notch）与桌面小组件中随时监控 [Umami Cloud](https://cloud.umami.is/) 或自托管 [Umami](https://umami.is/) v2 的网站流量与实时在线访客。
 
+|                                                                                                                          站点总览                                                                                                                           |                                                                                                                      单站详情                                                                                                                       |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-zh-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/overview-zh-light.webp" /><img alt="Umami 多站点总览" src="docs/overview-zh-light.webp" /></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/detail-zh-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/detail-zh-light.webp" /><img alt="Umami 单站详情" src="docs/detail-zh-light.webp" /></picture> |
+
 ## 可以帮你做什么
 
 - **菜单栏与刘海屏常驻实时在线人数**：在菜单栏和刘海屏（支持紧凑、极简与展开视图）中一眼掌握可见网站的实时在线访客数，右键快速打开面板或刷新。

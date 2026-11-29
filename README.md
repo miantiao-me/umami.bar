@@ -4,6 +4,10 @@ English | [简体中文](README.zh-CN.md)
 
 Monitor website traffic, real-time online visitors, and top pages from [Umami Cloud](https://cloud.umami.is/) or your self-hosted [Umami](https://umami.is/) v2 instance right from [Metrix.Bar](https://metrix.bar/).
 
+|                                                                                                                         Overview                                                                                                                          |                                                                                                                      Website Detail                                                                                                                      |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/overview-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/overview-light.webp" /><img alt="Umami websites overview" src="docs/overview-light.webp" /></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/detail-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/detail-light.webp" /><img alt="Umami website metrics detail" src="docs/detail-light.webp" /></picture> |
+
 ## What You Can Do
 
 - **Keep live visitors in your menu bar and Notch**: See real-time online visitors across your visible websites at a glance in the menu bar and Notch (`compact`, `minimal`, and `expanded`), with quick actions to open the panel or refresh.
