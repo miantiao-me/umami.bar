@@ -1,0 +1,2896 @@
+<bar protocol-version="0" min-app-version="0.3.0"
+     widget="true"
+     notch="true"
+     category="analytics"
+     version="1.3.0"
+     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%20428%20389.11%22%3E%3Cg%20data-name%3D%22Layer%202%22%3E%3Cg%20data-name%3D%22Layer%204%22%3E%3Ccircle%20cx%3D%22214.15%22%20cy%3D%22181%22%20r%3D%22171%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2220%22%3E%3C%2Fcircle%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M413%20134.11H15.29a15%2015%200%200%200-15%2015v15.3C.12%20168%200%20171.52%200%20175.11c0%20118.19%2095.81%20214%20214%20214%20116.4%200%20211.1-92.94%20213.93-208.67%200-.44.07-.88.07-1.33v-30a15%2015%200%200%200-15-15%22%3E%3C%2Fpath%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+     description="Monitor website traffic with Umami Analytics."
+     license="Apache-2.0"
+     homepage="https://github.com/miantiao-me/umami.bar"
+     id="umami"
+     title="Umami"
+     refresh="5m"
+     material="solid">
+
+  <locale lang="zh-Hans" description="使用 Umami Analytics 监控网站流量。" />
+  <locale lang="zh-Hant" description="使用 Umami Analytics 監控網站流量。" />
+  <locale lang="ja" description="Umami Analytics でウェブサイトのトラフィックを監視します。" />
+  <locale lang="ko" description="Umami Analytics로 웹사이트 트래픽을 모니터링합니다." />
+
+  <permissions>
+    <network origin="{{ inputs.baseURL }}" />
+    <network origin="https://api.umami.is" />
+    <network origin="https://umami.is" />
+    <network origin="https://esm.sh" />
+  </permissions>
+
+  <inputs>
+    <input name="baseURL"
+           type="string"
+           label="API Endpoint"
+           default="https://api.umami.is"
+           required="true"
+           help="Umami Cloud: `https://api.umami.is`. Self-hosted: your instance origin, e.g. `https://umami.example.com`.">
+      <locale lang="zh-Hans" label="API 端点" help="Umami Cloud：`https://api.umami.is`。自托管：实例的源地址，例如 `https://umami.example.com`。" />
+      <locale lang="zh-Hant" label="API 端點" help="Umami Cloud：`https://api.umami.is`。自行架設：執行個體的來源網址，例如 `https://umami.example.com`。" />
+      <locale lang="ja" label="API エンドポイント" help="Umami Cloud：`https://api.umami.is`。セルフホスト：インスタンスのオリジン（例：`https://umami.example.com`）。" />
+      <locale lang="ko" label="API 엔드포인트" help="Umami Cloud: `https://api.umami.is`. 자체 호스팅: 인스턴스의 오리진(예: `https://umami.example.com`)." />
+    </input>
+    <input name="apiKey"
+           type="secret"
+           label="API Key"
+           help="Takes priority over username and password. For Umami Cloud, create one in Account → API keys at cloud.umami.is.">
+      <locale lang="zh-Hans" label="API 密钥" help="优先于用户名和密码。使用 Umami Cloud 时，请在 cloud.umami.is 的 Account → API keys 中创建密钥。" />
+      <locale lang="zh-Hant" label="API 金鑰" help="優先於使用者名稱和密碼。使用 Umami Cloud 時，請在 cloud.umami.is 的 Account → API keys 中建立金鑰。" />
+      <locale lang="ja" label="API キー" help="ユーザー名とパスワードより優先されます。Umami Cloud では、cloud.umami.is の Account → API keys でキーを作成してください。" />
+      <locale lang="ko" label="API 키" help="사용자 이름과 비밀번호보다 우선합니다. Umami Cloud의 경우 cloud.umami.is의 Account → API keys에서 키를 만드세요." />
+    </input>
+    <input name="username" type="string" label="Username"
+           help="Self-hosted Umami v2 only. Required when no API key is set.">
+      <locale lang="zh-Hans" label="用户名" help="仅适用于自托管的 Umami v2。未设置 API 密钥时必填。" />
+      <locale lang="zh-Hant" label="使用者名稱" help="僅適用於自行架設的 Umami v2。未設定 API 金鑰時必填。" />
+      <locale lang="ja" label="ユーザー名" help="セルフホストの Umami v2 専用です。API キーを設定していない場合は必須です。" />
+      <locale lang="ko" label="사용자 이름" help="자체 호스팅 Umami v2 전용입니다. API 키를 설정하지 않은 경우 필수입니다." />
+    </input>
+    <input name="password" type="secret" label="Password"
+           help="Self-hosted Umami v2 account password.">
+      <locale lang="zh-Hans" label="密码" help="自托管 Umami v2 的账号密码。" />
+      <locale lang="zh-Hant" label="密碼" help="自行架設的 Umami v2 帳號密碼。" />
+      <locale lang="ja" label="パスワード" help="セルフホストの Umami v2 のアカウントパスワード。" />
+      <locale lang="ko" label="비밀번호" help="자체 호스팅 Umami v2의 계정 비밀번호입니다." />
+    </input>
+  </inputs>
+
+  <docs><![CDATA[Requires authentication with your Umami instance. For Umami Cloud, generate an API key from Account → API keys at cloud.umami.is. For self-hosted Umami 2, set API endpoint to your instance origin and provide either an API key or your username and password.]]>
+    <locale lang="zh-Hans"><![CDATA[需要通过你的 Umami 实例进行身份验证。使用 Umami Cloud 时，请在 cloud.umami.is 的 Account → API keys 生成 API 密钥。自托管 Umami 2 实例请将“API 端点”设为实例源地址，并填写“API 密钥”或你的“用户名”和“密码”。]]></locale>
+    <locale lang="zh-Hant"><![CDATA[需要透過你的 Umami 執行個體進行身分驗證。使用 Umami Cloud 時，請在 cloud.umami.is 的 Account → API keys 產生 API 金鑰。自行架設的 Umami 2 執行個體請將「API 端點」設為執行個體來源網址，並提供「API 金鑰」或你的「使用者名稱」與「密碼」。]]></locale>
+    <locale lang="ja"><![CDATA[Umami インスタンスでの認証が必要です。Umami Cloud では、cloud.umami.is の Account → API keys で API キーを生成してください。セルフホストの Umami 2 では、「API エンドポイント」にインスタンスのオリジンを設定し、「API キー」または「ユーザー名」と「パスワード」を入力してください。]]></locale>
+    <locale lang="ko"><![CDATA[Umami 인스턴스 인증이 필요합니다. Umami Cloud의 경우 cloud.umami.is의 Account → API keys에서 API 키를 생성하세요. 자체 호스팅 Umami 2는 "API 엔드포인트"에 인스턴스 오리진을 입력하고 "API 키" 또는 "사용자 이름"과 "비밀번호"를 제공하세요.]]></locale>
+  </docs>
+
+  <script apis="app localStorage shell notification"><![CDATA[
+import { batch, computed, signal } from "https://esm.sh/@preact/signals@2.11.3?deps=preact@11.0.1,@preact/signals-core@1.14.4";
+import { h, options, render as render$1 } from "https://esm.sh/preact@11.0.1";
+import undom from "https://esm.sh/undom@0.4.0";
+// src/i18n.ts
+var STRINGS = {
+	"zh-Hans": {
+		"Above {threshold} across {n} visible websites.": "{n} 个可见网站合计超过 {threshold}。",
+		"Add a website in Umami, and it shows up here.": "在 Umami 中添加网站后会显示在这里。",
+		"Bounce rate": "跳出率",
+		"Choose the websites to show in Settings.": "请在设置中选择要显示的网站。",
+		"Connect to Umami": "连接 Umami",
+		"Could not connect to sign in.": "无法连接以登录。",
+		"Could not reach the server.": "无法连接服务器。",
+		"Couldn't load statistics. Open the dashboard to retry.": "无法加载统计数据，请打开看板重试。",
+		"Couldn't load team websites. {error}": "无法加载团队网站。{error}",
+		"Couldn't load your websites": "无法加载你的网站",
+		"Couldn't sign in to Umami. Check the endpoint and account details.": "无法登录 Umami，请检查端点和账户信息。",
+		Countries: "国家/地区",
+		Direct: "直接访问",
+		"Drag websites to put them in your order": "拖动网站以按你的顺序排列",
+		"Drag websites to put them in your order, here or in the list.": "在这里或列表中拖动网站，即可按你的顺序排列。",
+		"Enter a non-negative whole number.": "请输入非负整数。",
+		"Every website is hidden": "所有网站都已隐藏",
+		"Invalid Umami response.": "Umami 响应无效。",
+		"Invalid live count": "实时人数无效",
+		"Invalid sign-in response.": "登录响应无效。",
+		"Live visitor alerts": "实时访客提醒",
+		"Loading Umami…": "正在加载 Umami…",
+		"Loading websites…": "正在加载网站…",
+		"Most Visitors First": "访客最多的在前",
+		"Most visitors first": "访客最多的在前",
+		"No websites to show. Open the dashboard to choose websites.": "没有可显示的网站，请打开看板选择网站。",
+		"No websites yet": "还没有网站",
+		"Nothing found at this endpoint.": "此端点下没有找到内容。",
+		"Nothing in this range": "此时间范围内没有数据",
+		Notifications: "通知",
+		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "可见网站的实时总人数超过阈值时通知一次；回落到阈值或以下后，下次超过时再次通知。",
+		"Notify when live visitors exceed the threshold": "实时访客超过阈值时通知",
+		"Open Umami": "打开 Umami",
+		"Open Umami to configure your websites.": "打开 Umami 看板以配置网站。",
+		"Open in Umami": "在 Umami 中打开",
+		Order: "排序",
+		Pages: "页面",
+		Range: "时间范围",
+		Referrers: "引荐来源",
+		Refresh: "刷新",
+		Save: "保存",
+		"Set the API endpoint and either an API key or your self-hosted username and password in this dashboard's inputs.": "请在此看板的输入项中设置 API 端点，以及 API 密钥或自托管实例的用户名和密码。",
+		Settings: "设置",
+		"Show {name}": "显示 {name}",
+		"The API key was rejected.": "API 密钥被拒绝。",
+		"The request timed out.": "请求超时。",
+		"The server answered {status}.": "服务器返回 {status}。",
+		"The username or password was rejected.": "用户名或密码被拒绝。",
+		"Too many requests. Try again in a minute.": "请求过多，请一分钟后重试。",
+		"Try again": "重试",
+		"Umami Cloud requires an API key.": "Umami Cloud 需要 API 密钥。",
+		Unknown: "未知",
+		Views: "浏览量",
+		"Views per visit": "每次访问浏览量",
+		"Visit duration": "访问时长",
+		"Visitor threshold": "访客阈值",
+		Visitors: "访客",
+		"Visitors and views by day": "按天统计的访客和浏览量",
+		"Visitors and views by hour": "按小时统计的访客和浏览量",
+		"Visitors · sum": "访客 · 合计",
+		"Visitors · {range}": "访客 · {range}",
+		Visits: "访问",
+		Websites: "网站",
+		"Your Order": "你的顺序",
+		"Your Umami session was rejected. Check the account permissions.": "Umami 会话被拒绝，请检查账户权限。",
+		"Your order": "你的顺序",
+		"by visitors": "按访客数",
+		"down {p}": "下降 {p}",
+		"in your order": "按你的顺序",
+		new: "新增",
+		"previous 24 hours": "过去 24 小时",
+		"previous 30 days": "过去 30 天",
+		"previous 7 days": "过去 7 天",
+		"previous 90 days": "过去 90 天",
+		"up {p}": "上升 {p}",
+		views: "次浏览",
+		"{n} online": "{n} 人在线",
+		"{n} visitor in the last 5 minutes": "过去 5 分钟内 {n} 位访客",
+		"{n} visitor online": "{n} 位访客在线",
+		"{n} visitors in the last 5 minutes": "过去 5 分钟内 {n} 位访客",
+		"{n} visitors online": "{n} 位访客在线",
+		"{n} websites": "{n} 个网站"
+	},
+	"zh-Hant": {
+		"Above {threshold} across {n} visible websites.": "{n} 個可見網站合計超過 {threshold}。",
+		"Add a website in Umami, and it shows up here.": "在 Umami 中新增網站後會顯示在這裡。",
+		"Bounce rate": "跳出率",
+		"Choose the websites to show in Settings.": "請在設定中選擇要顯示的網站。",
+		"Connect to Umami": "連接 Umami",
+		"Could not connect to sign in.": "無法連線以登入。",
+		"Could not reach the server.": "無法連線至伺服器。",
+		"Couldn't load statistics. Open the dashboard to retry.": "無法載入統計資料，請開啟看板重試。",
+		"Couldn't load team websites. {error}": "無法載入團隊網站。{error}",
+		"Couldn't load your websites": "無法載入你的網站",
+		"Couldn't sign in to Umami. Check the endpoint and account details.": "無法登入 Umami，請檢查端點和帳號資訊。",
+		Countries: "國家/地區",
+		Direct: "直接造訪",
+		"Drag websites to put them in your order": "拖曳網站以按你的順序排列",
+		"Drag websites to put them in your order, here or in the list.": "在這裡或列表中拖曳網站，即可按你的順序排列。",
+		"Enter a non-negative whole number.": "請輸入非負整數。",
+		"Every website is hidden": "所有網站都已隱藏",
+		"Invalid Umami response.": "Umami 回應無效。",
+		"Invalid live count": "即時人數無效",
+		"Invalid sign-in response.": "登入回應無效。",
+		"Live visitor alerts": "即時訪客提醒",
+		"Loading Umami…": "正在載入 Umami…",
+		"Loading websites…": "正在載入網站…",
+		"Most Visitors First": "訪客最多的在前",
+		"Most visitors first": "訪客最多的在前",
+		"No websites to show. Open the dashboard to choose websites.": "沒有可顯示的網站，請開啟看板選擇網站。",
+		"No websites yet": "還沒有網站",
+		"Nothing found at this endpoint.": "此端點下找不到內容。",
+		"Nothing in this range": "此時間範圍內沒有資料",
+		Notifications: "通知",
+		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "可見網站的即時總人數超過門檻時通知一次；回落到門檻或以下後，下次超過時再次通知。",
+		"Notify when live visitors exceed the threshold": "即時訪客超過門檻時通知",
+		"Open Umami": "開啟 Umami",
+		"Open Umami to configure your websites.": "開啟 Umami 看板以設定網站。",
+		"Open in Umami": "在 Umami 中開啟",
+		Order: "排序",
+		Pages: "頁面",
+		Range: "時間範圍",
+		Referrers: "參照來源",
+		Refresh: "重新整理",
+		Save: "儲存",
+		"Set the API endpoint and either an API key or your self-hosted username and password in this dashboard's inputs.": "請在此看板的輸入項中設定 API 端點，以及 API 金鑰或自架實例的使用者名稱和密碼。",
+		Settings: "設定",
+		"Show {name}": "顯示 {name}",
+		"The API key was rejected.": "API 金鑰遭拒。",
+		"The request timed out.": "請求逾時。",
+		"The server answered {status}.": "伺服器回傳 {status}。",
+		"The username or password was rejected.": "使用者名稱或密碼遭拒。",
+		"Too many requests. Try again in a minute.": "請求過多，請一分鐘後再試。",
+		"Try again": "重試",
+		"Umami Cloud requires an API key.": "Umami Cloud 需要 API 金鑰。",
+		Unknown: "未知",
+		Views: "瀏覽量",
+		"Views per visit": "每次造訪瀏覽量",
+		"Visit duration": "造訪時間",
+		"Visitor threshold": "訪客門檻",
+		Visitors: "訪客",
+		"Visitors and views by day": "按天統計的訪客與瀏覽量",
+		"Visitors and views by hour": "按小時統計的訪客與瀏覽量",
+		"Visitors · sum": "訪客 · 合計",
+		"Visitors · {range}": "訪客 · {range}",
+		Visits: "造訪",
+		Websites: "網站",
+		"Your Order": "你的順序",
+		"Your Umami session was rejected. Check the account permissions.": "Umami 工作階段遭拒，請檢查帳號權限。",
+		"Your order": "你的順序",
+		"by visitors": "按訪客數",
+		"down {p}": "下降 {p}",
+		"in your order": "按你的順序",
+		new: "新增",
+		"previous 24 hours": "過去 24 小時",
+		"previous 30 days": "過去 30 天",
+		"previous 7 days": "過去 7 天",
+		"previous 90 days": "過去 90 天",
+		"up {p}": "上升 {p}",
+		views: "次瀏覽",
+		"{n} online": "{n} 人在線",
+		"{n} visitor in the last 5 minutes": "過去 5 分鐘內 {n} 位訪客",
+		"{n} visitor online": "{n} 位訪客在線",
+		"{n} visitors in the last 5 minutes": "過去 5 分鐘內 {n} 位訪客",
+		"{n} visitors online": "{n} 位訪客在線",
+		"{n} websites": "{n} 個網站"
+	},
+	ja: {
+		"Above {threshold} across {n} visible websites.": "表示中の {n} 件のウェブサイトの合計が {threshold} を超えました。",
+		"Add a website in Umami, and it shows up here.": "Umami でウェブサイトを追加すると、ここに表示されます。",
+		"Bounce rate": "直帰率",
+		"Choose the websites to show in Settings.": "設定で表示するウェブサイトを選んでください。",
+		"Connect to Umami": "Umami に接続",
+		"Could not connect to sign in.": "サインインのために接続できません。",
+		"Could not reach the server.": "サーバーに接続できません。",
+		"Couldn't load statistics. Open the dashboard to retry.": "統計を読み込めません。ダッシュボードを開いて再試行してください。",
+		"Couldn't load team websites. {error}": "チームのウェブサイトを読み込めません。{error}",
+		"Couldn't load your websites": "ウェブサイトを読み込めません",
+		"Couldn't sign in to Umami. Check the endpoint and account details.": "Umami にサインインできません。エンドポイントとアカウント情報を確認してください。",
+		Countries: "国/地域",
+		Direct: "直接",
+		"Drag websites to put them in your order": "ウェブサイトをドラッグして並べ替え",
+		"Drag websites to put them in your order, here or in the list.": "ここまたはリストでウェブサイトをドラッグして並べ替えます。",
+		"Enter a non-negative whole number.": "0 以上の整数を入力してください。",
+		"Every website is hidden": "すべてのウェブサイトが非表示です",
+		"Invalid Umami response.": "Umami の応答が無効です。",
+		"Invalid live count": "リアルタイムの人数が無効です",
+		"Invalid sign-in response.": "サインインの応答が無効です。",
+		"Live visitor alerts": "リアルタイム訪問者の通知",
+		"Loading Umami…": "Umami を読み込み中…",
+		"Loading websites…": "ウェブサイトを読み込み中…",
+		"Most Visitors First": "訪問者の多い順",
+		"Most visitors first": "訪問者の多い順",
+		"No websites to show. Open the dashboard to choose websites.": "表示するウェブサイトがありません。ダッシュボードを開いて選んでください。",
+		"No websites yet": "ウェブサイトはまだありません",
+		"Nothing found at this endpoint.": "このエンドポイントには何も見つかりません。",
+		"Nothing in this range": "この期間にはデータがありません",
+		Notifications: "通知",
+		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "表示中のウェブサイトのリアルタイム合計がしきい値を超えたら一度通知します。しきい値以下に戻った後、再び超えたときにもう一度通知します。",
+		"Notify when live visitors exceed the threshold": "リアルタイム訪問者がしきい値を超えたら通知",
+		"Open Umami": "Umami を開く",
+		"Open Umami to configure your websites.": "Umami を開いてウェブサイトを設定してください。",
+		"Open in Umami": "Umami で開く",
+		Order: "並び順",
+		Pages: "ページ",
+		Range: "期間",
+		Referrers: "参照元",
+		Refresh: "更新",
+		Save: "保存",
+		"Set the API endpoint and either an API key or your self-hosted username and password in this dashboard's inputs.": "このダッシュボードの入力項目に API エンドポイントと、API キーまたはセルフホストのユーザー名とパスワードを設定してください。",
+		Settings: "設定",
+		"Show {name}": "{name} を表示",
+		"The API key was rejected.": "API キーが拒否されました。",
+		"The request timed out.": "リクエストがタイムアウトしました。",
+		"The server answered {status}.": "サーバーが {status} を返しました。",
+		"The username or password was rejected.": "ユーザー名またはパスワードが拒否されました。",
+		"Too many requests. Try again in a minute.": "リクエストが多すぎます。1 分後に再試行してください。",
+		"Try again": "再試行",
+		"Umami Cloud requires an API key.": "Umami Cloud には API キーが必要です。",
+		Unknown: "不明",
+		Views: "表示回数",
+		"Views per visit": "訪問あたりの表示回数",
+		"Visit duration": "滞在時間",
+		"Visitor threshold": "訪問者のしきい値",
+		Visitors: "訪問者",
+		"Visitors and views by day": "日別の訪問者と表示回数",
+		"Visitors and views by hour": "時間別の訪問者と表示回数",
+		"Visitors · sum": "訪問者 · 合計",
+		"Visitors · {range}": "訪問者 · {range}",
+		Visits: "訪問",
+		Websites: "ウェブサイト",
+		"Your Order": "自分の順序",
+		"Your Umami session was rejected. Check the account permissions.": "Umami のセッションが拒否されました。アカウントの権限を確認してください。",
+		"Your order": "自分の順序",
+		"by visitors": "訪問者順",
+		"down {p}": "{p} 減少",
+		"in your order": "自分の順序",
+		new: "新規",
+		"previous 24 hours": "過去 24 時間",
+		"previous 30 days": "過去 30 日間",
+		"previous 7 days": "過去 7 日間",
+		"previous 90 days": "過去 90 日間",
+		"up {p}": "{p} 増加",
+		views: "回表示",
+		"{n} online": "{n} 人がオンライン",
+		"{n} visitor in the last 5 minutes": "過去 5 分間に {n} 人の訪問者",
+		"{n} visitor online": "{n} 人の訪問者がオンライン",
+		"{n} visitors in the last 5 minutes": "過去 5 分間に {n} 人の訪問者",
+		"{n} visitors online": "{n} 人の訪問者がオンライン",
+		"{n} websites": "{n} 件のウェブサイト"
+	},
+	ko: {
+		"Above {threshold} across {n} visible websites.": "표시된 웹사이트 {n}개의 합계가 {threshold}을(를) 넘었습니다.",
+		"Add a website in Umami, and it shows up here.": "Umami에서 웹사이트를 추가하면 여기에 표시됩니다.",
+		"Bounce rate": "이탈률",
+		"Choose the websites to show in Settings.": "설정에서 표시할 웹사이트를 선택하세요.",
+		"Connect to Umami": "Umami 연결",
+		"Could not connect to sign in.": "로그인을 위해 연결할 수 없습니다.",
+		"Could not reach the server.": "서버에 연결할 수 없습니다.",
+		"Couldn't load statistics. Open the dashboard to retry.": "통계를 불러올 수 없습니다. 대시보드를 열어 다시 시도하세요.",
+		"Couldn't load team websites. {error}": "팀 웹사이트를 불러올 수 없습니다. {error}",
+		"Couldn't load your websites": "웹사이트를 불러올 수 없습니다",
+		"Couldn't sign in to Umami. Check the endpoint and account details.": "Umami에 로그인할 수 없습니다. 엔드포인트와 계정 정보를 확인하세요.",
+		Countries: "국가/지역",
+		Direct: "직접",
+		"Drag websites to put them in your order": "웹사이트를 끌어 순서를 정하세요",
+		"Drag websites to put them in your order, here or in the list.": "여기나 목록에서 웹사이트를 끌어 순서를 정하세요.",
+		"Enter a non-negative whole number.": "0 이상의 정수를 입력하세요.",
+		"Every website is hidden": "모든 웹사이트가 숨겨져 있습니다",
+		"Invalid Umami response.": "Umami 응답이 올바르지 않습니다.",
+		"Invalid live count": "실시간 인원이 올바르지 않습니다",
+		"Invalid sign-in response.": "로그인 응답이 올바르지 않습니다.",
+		"Live visitor alerts": "실시간 방문자 알림",
+		"Loading Umami…": "Umami를 불러오는 중…",
+		"Loading websites…": "웹사이트를 불러오는 중…",
+		"Most Visitors First": "방문자 많은 순",
+		"Most visitors first": "방문자 많은 순",
+		"No websites to show. Open the dashboard to choose websites.": "표시할 웹사이트가 없습니다. 대시보드를 열어 웹사이트를 선택하세요.",
+		"No websites yet": "아직 웹사이트가 없습니다",
+		"Nothing found at this endpoint.": "이 엔드포인트에서 아무것도 찾을 수 없습니다.",
+		"Nothing in this range": "이 기간에는 데이터가 없습니다",
+		Notifications: "알림",
+		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "표시된 웹사이트의 실시간 합계가 기준을 넘으면 한 번 알립니다. 기준 이하로 내려간 뒤 다시 넘으면 다시 알립니다.",
+		"Notify when live visitors exceed the threshold": "실시간 방문자가 기준을 넘으면 알림",
+		"Open Umami": "Umami 열기",
+		"Open Umami to configure your websites.": "Umami를 열어 웹사이트를 설정하세요.",
+		"Open in Umami": "Umami에서 열기",
+		Order: "순서",
+		Pages: "페이지",
+		Range: "기간",
+		Referrers: "리퍼러",
+		Refresh: "새로 고침",
+		Save: "저장",
+		"Set the API endpoint and either an API key or your self-hosted username and password in this dashboard's inputs.": "이 대시보드의 입력 항목에 API 엔드포인트와 API 키 또는 자체 호스팅 사용자 이름과 비밀번호를 설정하세요.",
+		Settings: "설정",
+		"Show {name}": "{name} 표시",
+		"The API key was rejected.": "API 키가 거부되었습니다.",
+		"The request timed out.": "요청 시간이 초과되었습니다.",
+		"The server answered {status}.": "서버가 {status}을(를) 반환했습니다.",
+		"The username or password was rejected.": "사용자 이름 또는 비밀번호가 거부되었습니다.",
+		"Too many requests. Try again in a minute.": "요청이 너무 많습니다. 1분 후 다시 시도하세요.",
+		"Try again": "다시 시도",
+		"Umami Cloud requires an API key.": "Umami Cloud에는 API 키가 필요합니다.",
+		Unknown: "알 수 없음",
+		Views: "조회수",
+		"Views per visit": "방문당 조회수",
+		"Visit duration": "방문 시간",
+		"Visitor threshold": "방문자 기준",
+		Visitors: "방문자",
+		"Visitors and views by day": "일별 방문자 및 조회수",
+		"Visitors and views by hour": "시간별 방문자 및 조회수",
+		"Visitors · sum": "방문자 · 합계",
+		"Visitors · {range}": "방문자 · {range}",
+		Visits: "방문",
+		Websites: "웹사이트",
+		"Your Order": "내 순서",
+		"Your Umami session was rejected. Check the account permissions.": "Umami 세션이 거부되었습니다. 계정 권한을 확인하세요.",
+		"Your order": "내 순서",
+		"by visitors": "방문자순",
+		"down {p}": "{p} 감소",
+		"in your order": "내 순서",
+		new: "신규",
+		"previous 24 hours": "지난 24시간",
+		"previous 30 days": "지난 30일",
+		"previous 7 days": "지난 7일",
+		"previous 90 days": "지난 90일",
+		"up {p}": "{p} 증가",
+		views: "회 조회",
+		"{n} online": "{n}명 온라인",
+		"{n} visitor in the last 5 minutes": "최근 5분 동안 방문자 {n}명",
+		"{n} visitor online": "방문자 {n}명 온라인",
+		"{n} visitors in the last 5 minutes": "최근 5분 동안 방문자 {n}명",
+		"{n} visitors online": "방문자 {n}명 온라인",
+		"{n} websites": "웹사이트 {n}개"
+	}
+};
+function matchLocale(tag) {
+	const lower = tag.trim().toLowerCase().replaceAll("_", "-");
+	if (/^zh-(hant|tw|hk|mo)(?:-|$)/.test(lower)) return "zh-Hant";
+	if (/^zh(?:-|$)/.test(lower)) return "zh-Hans";
+	if (/^ja(?:-|$)/.test(lower)) return "ja";
+	if (/^ko(?:-|$)/.test(lower)) return "ko";
+	if (/^en(?:-|$)/.test(lower)) return "en";
+	return null;
+}
+function detectLanguage() {
+	if (typeof navigator === "undefined") return "en";
+	const tags = Array.isArray(navigator.languages) ? navigator.languages : typeof navigator.language === "string" ? [navigator.language] : [];
+	for (const tag of tags) {
+		const matched = matchLocale(String(tag));
+		if (matched) return matched;
+	}
+	return "en";
+}
+var currentLocale = signal(detectLanguage());
+async function initLocale() {
+	if (typeof $metrix === "undefined" || !await $metrix.caniuse?.("app.locale")) return;
+	const raw = await $metrix.system?.("app.locale");
+	if (!raw) return;
+	const next = matchLocale(raw) ?? "en";
+	if (next !== currentLocale.value) {
+		currentLocale.value = next;
+		$metrix.invalidate();
+	}
+}
+function tr(source) {
+	const lang = currentLocale.value;
+	if (lang === "en") return source;
+	return STRINGS[lang][source] ?? source;
+}
+function fill(template, values) {
+	return template.replace(/\{(\w+)\}/g, (_, key) => values[key] === void 0 ? "" : String(values[key]));
+}
+// src/format.ts
+var SPANS = [
+	{
+		label: "24H",
+		long: "previous 24 hours",
+		hours: true,
+		n: 24
+	},
+	{
+		label: "7D",
+		long: "previous 7 days",
+		hours: false,
+		n: 7
+	},
+	{
+		label: "30D",
+		long: "previous 30 days",
+		hours: false,
+		n: 30
+	},
+	{
+		label: "90D",
+		long: "previous 90 days",
+		hours: false,
+		n: 90
+	}
+];
+function count(value) {
+	const v = Math.round(Number(value) || 0);
+	const a = Math.abs(v);
+	const short = (x) => {
+		if (Math.abs(x) >= 100) return String(Math.floor(x));
+		return (Math.floor(x * 10) / 10).toFixed(1).replace(/\.0$/, "");
+	};
+	if (a < 1e4) return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	if (a < 1e6) return `${short(v / 1e3)}k`;
+	if (a < 1e9) return `${short(v / 1e6)}M`;
+	return `${short(v / 1e9)}B`;
+}
+function percent(fraction) {
+	const p = Math.abs(fraction * 100);
+	if (p >= 10 || p === 0) return `${Math.round(p)}%`;
+	if (p >= .1) {
+		const s = p.toFixed(1);
+		return `${s.endsWith(".0") ? s.slice(0, -2) : s}%`;
+	}
+	return "<0.1%";
+}
+function duration(sec) {
+	const s = Math.round(Number(sec) || 0);
+	if (s < 60) return `${s}s`;
+	if (s < 3600) return `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
+	return `${Math.floor(s / 3600)}h ${String(Math.floor(s % 3600 / 60)).padStart(2, "0")}m`;
+}
+function change(cur, prev) {
+	if (prev === 0 || Number.isNaN(prev)) return [0, false];
+	return [(cur - prev) / prev, true];
+}
+var COUNTRIES = {
+	US: "United States",
+	GB: "United Kingdom",
+	DE: "Germany",
+	FR: "France",
+	CN: "China",
+	JP: "Japan",
+	IN: "India",
+	CA: "Canada",
+	AU: "Australia",
+	BR: "Brazil",
+	NL: "Netherlands",
+	ES: "Spain",
+	IT: "Italy",
+	SE: "Sweden",
+	KR: "South Korea",
+	TW: "Taiwan",
+	HK: "Hong Kong",
+	SG: "Singapore",
+	RU: "Russia",
+	PL: "Poland",
+	CH: "Switzerland",
+	AT: "Austria",
+	BE: "Belgium",
+	DK: "Denmark",
+	NO: "Norway",
+	FI: "Finland",
+	IE: "Ireland",
+	PT: "Portugal",
+	MX: "Mexico",
+	AR: "Argentina",
+	ID: "Indonesia",
+	VN: "Vietnam",
+	TH: "Thailand",
+	PH: "Philippines",
+	MY: "Malaysia",
+	TR: "Türkiye",
+	UA: "Ukraine",
+	IL: "Israel",
+	ZA: "South Africa",
+	NZ: "New Zealand",
+	CZ: "Czechia",
+	RO: "Romania",
+	HU: "Hungary",
+	GR: "Greece",
+	EG: "Egypt",
+	NG: "Nigeria",
+	PK: "Pakistan",
+	BD: "Bangladesh",
+	AE: "United Arab Emirates",
+	SA: "Saudi Arabia",
+	CL: "Chile",
+	CO: "Colombia",
+	PE: "Peru"
+};
+function pathLabel(kind, value) {
+	const x = value == null ? "" : String(value);
+	if (x === "" && kind === "referrer") return tr("Direct");
+	if (x === "") return tr("Unknown");
+	if (kind === "referrer") return x.replace(/^www\./, "");
+	if (kind === "country") return COUNTRIES[x.toUpperCase()] ?? x;
+	return x;
+}
+function spanWindow(sp, now) {
+	const from = new Date(now);
+	const buckets = [];
+	if (sp.hours) {
+		from.setMinutes(0, 0, 0);
+		from.setHours(from.getHours() - (sp.n - 1));
+	} else {
+		from.setHours(0, 0, 0, 0);
+		from.setDate(from.getDate() - (sp.n - 1));
+	}
+	for (let i = 0; i < sp.n; i++) {
+		const bucket = new Date(from);
+		if (sp.hours) bucket.setHours(from.getHours() + i);
+		else bucket.setDate(from.getDate() + i);
+		buckets.push(bucket);
+	}
+	return [
+		from.getTime(),
+		now.getTime(),
+		buckets
+	];
+}
+function parseTime(raw) {
+	if (raw == null) return null;
+	if (typeof raw === "number") return new Date(raw);
+	const s = String(raw).trim();
+	const parsed = new Date(s);
+	if (!Number.isNaN(parsed.getTime()) && (s.includes("T") || s.includes("Z"))) return parsed;
+	const wall = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+	if (wall) return new Date(+wall[1], +wall[2] - 1, +wall[3], +wall[4], +wall[5], +(wall[6] || 0));
+	const dateOnly = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+	if (dateOnly) return new Date(+dateOnly[1], +dateOnly[2] - 1, +dateOnly[3]);
+	return null;
+}
+function bucketize(points, buckets, hours) {
+	const out = Array.from({ length: buckets.length }, () => 0);
+	const key = (d) => hours ? `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${d.getHours()}` : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+	const idx = new Map(buckets.map((bucket, i) => [key(bucket), i]));
+	for (const point of points ?? []) {
+		const time = parseTime(point.x);
+		if (!time) continue;
+		const i = idx.get(key(time));
+		if (i !== void 0) out[i] += Number(point.y) || 0;
+	}
+	return out;
+}
+function statNum(stats, name) {
+	const cell = (stats ?? {})[name];
+	const value = typeof cell === "object" && cell !== null && "value" in cell ? cell.value : cell;
+	const n = Number(value);
+	return Number.isFinite(n) ? n : 0;
+}
+function statPrev(stats, name) {
+	const s = stats ?? {};
+	const comparison = s.comparison;
+	if (typeof comparison === "object" && comparison !== null && comparison[name] !== void 0) {
+		const n = Number(comparison[name]);
+		return Number.isFinite(n) ? n : 0;
+	}
+	const cell = s[name];
+	const prev = typeof cell === "object" && cell !== null && "prev" in cell ? cell.prev : void 0;
+	const n = Number(prev);
+	return Number.isFinite(n) ? n : 0;
+}
+function bounceRate(stats) {
+	const visits = statNum(stats, "visits");
+	return visits ? Math.min(1, statNum(stats, "bounces") / visits) : 0;
+}
+function visitDur(stats) {
+	const visits = statNum(stats, "visits");
+	return visits ? statNum(stats, "totaltime") / visits : 0;
+}
+// src/state.ts
+var STAT_KEYS = [
+	"pageviews",
+	"visitors",
+	"visits",
+	"bounces",
+	"totaltime"
+];
+var API_MESSAGE_KEYS = {
+	401: "The API key was rejected.",
+	403: "The API key was rejected.",
+	404: "Nothing found at this endpoint.",
+	429: "Too many requests. Try again in a minute."
+};
+function loadConfig() {
+	const base = {
+		range: 0,
+		hidden: [],
+		order: [],
+		customOrder: false,
+		notifyEnabled: false,
+		notifyThreshold: 100
+	};
+	try {
+		const parsed = JSON.parse(localStorage.getItem("umami.cfg") || "{}");
+		Object.assign(base, parsed);
+	} catch {}
+	base.range = Math.min(Math.max(base.range | 0, 0), SPANS.length - 1);
+	base.hidden = Array.isArray(base.hidden) ? base.hidden : [];
+	base.order = Array.isArray(base.order) ? base.order : [];
+	base.customOrder = base.customOrder === true;
+	base.notifyEnabled = base.notifyEnabled === true;
+	if (!Number.isSafeInteger(base.notifyThreshold) || base.notifyThreshold < 0) base.notifyThreshold = 100;
+	return base;
+}
+var cfg = signal(loadConfig());
+function saveCfg() {
+	try {
+		localStorage.setItem("umami.cfg", JSON.stringify(cfg.value));
+	} catch {}
+}
+var alertRevision = 0;
+var alertLatched = false;
+function resetAlert() {
+	alertRevision++;
+	alertLatched = false;
+}
+var sameIDs = (a, b) => JSON.stringify(a.slice().sort()) === JSON.stringify(b.slice().sort());
+var notifyDraft = signal(String(cfg.value.notifyThreshold));
+var notifyError = signal("");
+function patchCfg(patch) {
+	const old = cfg.value;
+	const next = {
+		...old,
+		...patch
+	};
+	if (old.notifyEnabled !== next.notifyEnabled || old.notifyThreshold !== next.notifyThreshold || !sameIDs(old.hidden, next.hidden)) resetAlert();
+	cfg.value = next;
+	saveCfg();
+}
+function saveThreshold(value = notifyDraft.value) {
+	notifyDraft.value = String(value);
+	const n = Number(notifyDraft.value);
+	if (!notifyDraft.value.trim() || !Number.isSafeInteger(n) || n < 0) {
+		notifyError.value = tr("Enter a non-negative whole number.");
+		return;
+	}
+	notifyError.value = "";
+	if (n !== cfg.value.notifyThreshold) patchCfg({ notifyThreshold: n });
+}
+function optionalSecret(name) {
+	try {
+		return $metrix.secret(name) || "";
+	} catch {
+		return "";
+	}
+}
+var siteBase = "";
+var envRef = { inputs: {} };
+var session = null;
+var sites = signal([]);
+var page = signal("settings");
+var openId = signal("");
+var listErr = signal("");
+var loading = signal(0);
+var loadedAt = signal(0);
+var buckets = signal([]);
+var gen = 0;
+var refreshController = null;
+var detailController = null;
+var activeRequest = null;
+var activeTimer = null;
+var rangeCache = /* @__PURE__ */ new Map();
+var currentGen = () => gen;
+function configured() {
+	const username = envRef.inputs?.username;
+	return Boolean(optionalSecret("apiKey").trim() || String(typeof username === "string" ? username : "").trim() && optionalSecret("password"));
+}
+function abortRequests() {
+	if (refreshController) refreshController.abort();
+	if (detailController) detailController.abort();
+	refreshController = null;
+	detailController = null;
+}
+function normalizeEndpoint(raw) {
+	let s = (typeof raw === "string" ? raw : "").trim().replace(/\/+$/, "");
+	if (!s) s = "api.umami.is";
+	if (!s.includes("://")) s = `https://${s}`;
+	let u;
+	try {
+		u = new URL(s);
+	} catch {
+		return s;
+	}
+	if (u.hostname === "cloud.umami.is") return "https://api.umami.is/v1";
+	if (u.hostname === "api.umami.is" && (u.pathname === "" || u.pathname === "/")) u.pathname = "/v1";
+	else if (u.hostname !== "api.umami.is" && (u.pathname === "" || u.pathname === "/")) u.pathname = "/api";
+	return u.toString().replace(/\/$/, "");
+}
+function initEndpoints(env) {
+	envRef = env ?? { inputs: {} };
+	const inputs = envRef.inputs ?? {};
+	const base = normalizeEndpoint(inputs.baseURL);
+	const key = optionalSecret("apiKey").trim();
+	const rawUser = inputs.username;
+	const username = (typeof rawUser === "string" ? rawUser : "").trim();
+	const password = optionalSecret("password");
+	if (!session || session.base !== base || session.key !== key || session.username !== username || session.password !== password) {
+		session = {
+			base,
+			key,
+			username,
+			password,
+			token: "",
+			login: null,
+			retries: /* @__PURE__ */ new Map(),
+			userId: ""
+		};
+		gen++;
+		resetAlert();
+		abortRequests();
+		rangeCache.clear();
+		activeRequest = null;
+		batch(() => {
+			loading.value = 0;
+			sites.value = [];
+			openId.value = "";
+			listErr.value = "";
+			loadedAt.value = 0;
+			page.value = configured() ? "sites" : "settings";
+		});
+	}
+	try {
+		const u = new URL(base);
+		siteBase = u.hostname === "api.umami.is" ? "https://cloud.umami.is" : u.origin + u.pathname.replace(/\/api(\/v\d+)?\/?$/, "");
+	} catch {
+		siteBase = "";
+	}
+}
+function redactError(error, account) {
+	let out = error instanceof Error ? error.message : String(error);
+	if (account) {
+		for (const secret of [
+			account.key,
+			account.password,
+			account.token
+		]) if (secret) out = out.split(secret).join("•••");
+	}
+	return out.slice(0, 200);
+}
+async function login(account, signal) {
+	if (account.token) return account.token;
+	if (account.login) return account.login;
+	if (new URL(account.base).hostname === "api.umami.is") throw new Error(tr("Umami Cloud requires an API key."));
+	account.login = (async () => {
+		let res;
+		try {
+			res = await fetch(`${account.base}/auth/login`, {
+				method: "POST",
+				signal,
+				headers: {
+					Accept: "application/json",
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({
+					username: account.username,
+					password: account.password
+				})
+			});
+		} catch (e) {
+			if (signal.aborted) throw signal.reason || e;
+			throw new Error(tr("Could not connect to sign in."));
+		}
+		if (!res.ok) {
+			await res.body?.cancel();
+			throw new Error(res.status === 401 ? tr("The username or password was rejected.") : tr("Couldn't sign in to Umami. Check the endpoint and account details."));
+		}
+		let data;
+		try {
+			data = await res.json();
+		} catch {}
+		if (!data || typeof data.token !== "string" || !data.token) throw new Error(tr("Invalid sign-in response."));
+		account.userId = data.user && typeof data.user.id === "string" ? data.user.id : "";
+		account.token = data.token;
+		return account.token;
+	})();
+	try {
+		return await account.login;
+	} finally {
+		account.login = null;
+	}
+}
+async function api(path, query, signal) {
+	const account = session;
+	if (!account) throw new Error(tr("Could not reach the server."));
+	const u = new URL(account.base + path);
+	for (const [k, v] of Object.entries(query)) u.searchParams.set(k, String(v));
+	let token = account.key || await login(account, signal);
+	const request = async () => {
+		try {
+			return await fetch(u.toString(), {
+				signal,
+				headers: {
+					Accept: "application/json",
+					Authorization: `Bearer ${token}`,
+					...account.key ? { "x-umami-api-key": account.key } : {}
+				}
+			});
+		} catch (e) {
+			if (signal.aborted) throw signal.reason || e;
+			throw new Error(tr("Could not reach the server."));
+		}
+	};
+	let res = await request();
+	if (res.status === 401 && !account.key) {
+		await res.body?.cancel();
+		const oldToken = token;
+		let retry = account.retries.get(oldToken);
+		if (!retry) {
+			retry = (async () => {
+				if (account.token === oldToken) account.token = "";
+				return login(account, signal);
+			})();
+			account.retries.set(oldToken, retry);
+		}
+		token = await retry;
+		res = await request();
+	}
+	if (!res.ok) {
+		await res.body?.cancel();
+		const msgKey = API_MESSAGE_KEYS[res.status];
+		const msg = !account.key && (res.status === 401 || res.status === 403) ? tr("Your Umami session was rejected. Check the account permissions.") : msgKey ? tr(msgKey) : void 0;
+		const err = new Error(msg || fill(tr("The server answered {status}."), { status: res.status }));
+		err.status = res.status;
+		throw err;
+	}
+	try {
+		return await res.json();
+	} catch {
+		throw new Error(tr("Invalid Umami response."));
+	}
+}
+async function apiPages(path, query, signal) {
+	const all = [];
+	for (let p = 1; p <= 20; p++) {
+		const res = await api(path, {
+			...query,
+			page: p,
+			pageSize: 100
+		}, signal);
+		signal.throwIfAborted();
+		const data = Array.isArray(res) ? res : res?.data ?? [];
+		const count = Array.isArray(res) ? data.length : res?.count ?? 0;
+		all.push(...data);
+		if (data.length === 0 || all.length >= count) break;
+	}
+	return all;
+}
+async function apiWebsites(signal) {
+	const account = session;
+	const all = await apiPages("/websites", { includeTeams: "true" }, signal);
+	signal.throwIfAborted();
+	if (account && !account.key && account.userId) try {
+		const teams = await apiPages(`/users/${encodeURIComponent(account.userId)}/teams`, {}, signal);
+		for (const team of teams) {
+			signal.throwIfAborted();
+			all.push(...await apiPages(`/teams/${encodeURIComponent(team.id)}/websites`, {}, signal));
+		}
+	} catch (e) {
+		if (account === session && !signal.aborted) listErr.value = fill(tr("Couldn't load team websites. {error}"), { error: redactError(e, account) });
+	}
+	return [...new Map(all.map((site) => [site.id, site])).values()];
+}
+async function apiStats(id, from, to, signal) {
+	const raw = await api(`/websites/${encodeURIComponent(id)}/stats`, {
+		startAt: from,
+		endAt: to
+	}, signal);
+	const cur = {};
+	const prev = {};
+	for (const k of STAT_KEYS) {
+		cur[k] = statNum(raw, k);
+		prev[k] = statPrev(raw, k);
+	}
+	return [cur, prev];
+}
+function activeNumber(value) {
+	if (typeof value !== "number" && typeof value !== "string" || typeof value === "string" && !value.trim()) throw new Error(tr("Invalid live count"));
+	const n = Number(value);
+	if (!Number.isFinite(n) || n < 0) throw new Error(tr("Invalid live count"));
+	return n;
+}
+async function apiActive(id, signal) {
+	const res = await api(`/websites/${encodeURIComponent(id)}/active`, {}, signal);
+	return activeNumber(res?.visitors ?? res?.x);
+}
+async function apiSeries(id, from, to, unit, tz, signal) {
+	const q = {
+		startAt: from,
+		endAt: to,
+		unit
+	};
+	if (tz) q.timezone = tz;
+	const res = await api(`/websites/${encodeURIComponent(id)}/pageviews`, q, signal);
+	return [res?.pageviews ?? [], res?.sessions ?? []];
+}
+async function apiMetrics(id, kind, from, to, limit, signal) {
+	const q = {
+		startAt: from,
+		endAt: to,
+		type: kind,
+		limit
+	};
+	try {
+		return await api(`/websites/${encodeURIComponent(id)}/metrics`, q, signal);
+	} catch (e) {
+		if (kind === "path" && e.status === 400) return await api(`/websites/${encodeURIComponent(id)}/metrics`, {
+			...q,
+			type: "url"
+		}, signal);
+		throw e;
+	}
+}
+function dashboardURL(id) {
+	if (!siteBase) return "";
+	return `${siteBase.replace(/\/+$/, "")}/websites/${encodeURIComponent(id)}`;
+}
+function emptySite(w) {
+	return {
+		id: w.id,
+		name: w.name,
+		domain: w.domain || "",
+		cur: {},
+		prev: {},
+		views: [],
+		visitors: [],
+		active: w.active || 0,
+		loaded: false,
+		statsAvailable: false,
+		seriesAvailable: false,
+		err: null,
+		detailGen: -1,
+		pages: null,
+		referrers: null,
+		countries: null,
+		detailErr: null
+	};
+}
+function cloneSites(list) {
+	return list.map((s) => ({
+		...s,
+		cur: { ...s.cur },
+		prev: { ...s.prev },
+		views: s.views.slice(),
+		visitors: s.visitors.slice(),
+		pages: s.pages ? s.pages.map((x) => ({ ...x })) : null,
+		referrers: s.referrers ? s.referrers.map((x) => ({ ...x })) : null,
+		countries: s.countries ? s.countries.map((x) => ({ ...x })) : null
+	}));
+}
+function cacheRange() {
+	rangeCache.set(cfg.value.range, {
+		sites: cloneSites(sites.value),
+		buckets: buckets.value.slice(),
+		loadedAt: loadedAt.value
+	});
+}
+function launch(task) {
+	Promise.resolve(task).catch(() => {});
+}
+function launchRefresh() {
+	launch(refresh());
+}
+var siteById = (id) => sites.value.find((s) => s.id === id) ?? null;
+var openSiteData = computed(() => {
+	const s = siteById(openId.value);
+	return s ? { ...s } : null;
+});
+var byName = (x, y) => {
+	const a = (x.name || "").toLowerCase();
+	const b = (y.name || "").toLowerCase();
+	return a < b ? -1 : a > b ? 1 : 0;
+};
+var ordered = computed(() => {
+	const out = sites.value.slice();
+	if (cfg.value.customOrder) {
+		const rank = (s) => {
+			const i = cfg.value.order.indexOf(s.id);
+			return i >= 0 ? i : cfg.value.order.length;
+		};
+		out.sort((x, y) => {
+			const rx = rank(x);
+			const ry = rank(y);
+			return rx !== ry ? rx - ry : byName(x, y);
+		});
+		return out;
+	}
+	out.sort((x, y) => {
+		const xv = x.cur.visitors;
+		const yv = y.cur.visitors;
+		if (xv !== yv) return (yv ?? 0) - (xv ?? 0);
+		return byName(x, y);
+	});
+	return out;
+});
+var visible = computed(() => ordered.value.filter((s) => !cfg.value.hidden.includes(s.id)));
+var totals = computed(() => {
+	const cur = {
+		pageviews: 0,
+		visitors: 0,
+		visits: 0
+	};
+	const prev = {
+		pageviews: 0,
+		visitors: 0,
+		visits: 0
+	};
+	let visitors = null;
+	let active = 0;
+	let loaded = true;
+	for (const s of visible.value) {
+		if (!s.loaded) loaded = false;
+		for (const k of [
+			"pageviews",
+			"visitors",
+			"visits"
+		]) {
+			cur[k] = (cur[k] ?? 0) + (s.cur[k] ?? 0);
+			prev[k] = (prev[k] ?? 0) + (s.prev[k] ?? 0);
+		}
+		active += s.active;
+		if (visitors === null) visitors = Array.from({ length: s.visitors.length }, () => 0);
+		for (let i = 0; i < Math.min(visitors.length, s.visitors.length); i++) visitors[i] += s.visitors[i];
+	}
+	return [
+		cur,
+		prev,
+		visitors ?? [],
+		active,
+		loaded
+	];
+});
+var liveTotal = computed(() => visible.value.reduce((n, s) => n + s.active, 0));
+function alertBatch(g, revision, list) {
+	return {
+		g,
+		revision,
+		ids: list.map((s) => s.id),
+		visible: list.filter((s) => !cfg.value.hidden.includes(s.id)).map((s) => s.id)
+	};
+}
+function evaluateAlert(batchInfo, results) {
+	if (batchInfo.g !== gen || batchInfo.revision !== alertRevision || !cfg.value.notifyEnabled || !sameIDs(batchInfo.ids, sites.value.map((s) => s.id)) || !batchInfo.visible.length) return;
+	let total = 0;
+	for (const id of batchInfo.visible) {
+		const result = results.find((r) => r && r.id === id);
+		if (!result || result.active === null) return;
+		total += result.active;
+	}
+	if (total <= cfg.value.notifyThreshold) {
+		alertLatched = false;
+		return;
+	}
+	if (alertLatched) return;
+	alertLatched = true;
+	if (typeof Notification !== "function") return;
+	const body = fill(tr("Above {threshold} across {n} visible websites."), {
+		threshold: cfg.value.notifyThreshold,
+		n: batchInfo.visible.length
+	});
+	try {
+		new Notification(`Umami · ${fill(tr("{n} online"), { n: total })}`, {
+			body,
+			tag: "live-visitors",
+			silent: true
+		});
+	} catch {}
+}
+async function refresh(knownSites = false) {
+	if (!configured() || !session) return;
+	abortRequests();
+	const controller = new AbortController();
+	refreshController = controller;
+	const signal = controller.signal;
+	const timer = setTimeout(() => controller.abort(new Error(tr("The request timed out."))), 12e3);
+	const account = session;
+	account.retries = /* @__PURE__ */ new Map();
+	activeRequest = null;
+	const g = ++gen;
+	let revision = alertRevision;
+	const sp = SPANS[cfg.value.range];
+	const [from, to, bks] = spanWindow(sp, /* @__PURE__ */ new Date());
+	batch(() => {
+		buckets.value = bks;
+		loading.value = 1;
+		listErr.value = "";
+	});
+	$metrix.invalidate();
+	try {
+		if (!knownSites || sites.value.length === 0) {
+			const list = await apiWebsites(signal);
+			if (g !== gen) return;
+			const unchanged = revision === alertRevision;
+			merge(list);
+			if (unchanged) revision = alertRevision;
+			$metrix.invalidate();
+		}
+		const list = sites.value.slice().sort((a, b) => a.id === openId.value ? -1 : b.id === openId.value ? 1 : 0);
+		const detail = page.value === "site" && openId.value ? loadDetail(signal) : null;
+		evaluateAlert(alertBatch(g, revision, list), await Promise.all([...list.map((w) => loadSite(g, w.id, sp, from, to, bks, signal)), detail ? detail.then(() => void 0) : Promise.resolve(void 0)]));
+		if (g === gen) {
+			if (!listErr.value && sites.value.every((s) => !s.err && !s.detailErr)) loadedAt.value = Date.now();
+			cacheRange();
+		}
+	} catch (e) {
+		if (g === gen) listErr.value = redactError(e, account);
+	} finally {
+		clearTimeout(timer);
+		if (g === gen) {
+			loading.value--;
+			$metrix.invalidate();
+		}
+	}
+}
+function merge(list) {
+	if (!sameIDs(list.map((s) => s.id), sites.value.map((s) => s.id))) resetAlert();
+	const keep = new Map(sites.value.map((s) => [s.id, s]));
+	const next = list.map((w) => {
+		const s = keep.get(w.id) || emptySite(w);
+		s.name = w.name;
+		s.domain = w.domain || "";
+		return s;
+	});
+	batch(() => {
+		sites.value = next;
+		if (page.value === "site" && !siteById(openId.value)) {
+			page.value = "sites";
+			openId.value = "";
+		}
+	});
+}
+async function loadSite(g, id, sp, from, to, bks, signal) {
+	const account = session;
+	const [stats, series, active] = await Promise.allSettled([
+		apiStats(id, from, to, signal),
+		apiSeries(id, from, to, sp.hours ? "hour" : "day", $metrix.timeZone, signal),
+		apiActive(id, signal)
+	]);
+	if (g !== gen) return void 0;
+	const next = sites.value.slice();
+	const s = next.find((x) => x.id === id);
+	if (!s) return void 0;
+	s.err = null;
+	for (const r of [
+		stats,
+		series,
+		active
+	]) if (r.status === "rejected") {
+		s.err = redactError(r.reason, account);
+		break;
+	}
+	s.statsAvailable = stats.status === "fulfilled";
+	s.seriesAvailable = series.status === "fulfilled";
+	if (stats.status === "fulfilled") [s.cur, s.prev] = stats.value;
+	if (series.status === "fulfilled") {
+		s.views = bucketize(series.value[0], bks, sp.hours);
+		s.visitors = bucketize(series.value[1], bks, sp.hours);
+	}
+	if (active.status === "fulfilled") s.active = active.value;
+	s.loaded = true;
+	sites.value = next;
+	$metrix.invalidate();
+	return {
+		id,
+		active: active.status === "fulfilled" ? active.value : null
+	};
+}
+async function refreshActive() {
+	if (!configured() || !session || sites.value.length === 0 || loading.value > 0) return;
+	if (activeRequest) return activeRequest;
+	session.retries = /* @__PURE__ */ new Map();
+	const g = gen;
+	const current = sites.value.slice();
+	const batchInfo = alertBatch(g, alertRevision, current);
+	const controller = new AbortController();
+	const timer = setTimeout(() => controller.abort(), 12e3);
+	activeRequest = (async () => {
+		const counts = await Promise.all(current.map((s) => apiActive(s.id, controller.signal).catch(() => null)));
+		if (g !== gen) return;
+		current.forEach((s, i) => {
+			if (counts[i] !== null) s.active = counts[i];
+		});
+		sites.value = sites.value.slice();
+		evaluateAlert(batchInfo, current.map((s, i) => ({
+			id: s.id,
+			active: counts[i]
+		})));
+		$metrix.invalidate();
+	})();
+	try {
+		await activeRequest;
+	} finally {
+		clearTimeout(timer);
+		if (g === gen) activeRequest = null;
+	}
+}
+function ensureActiveTimer() {
+	if (activeTimer === null) activeTimer = setInterval(() => launch(refreshActive()), 6e4);
+}
+function openSite(id) {
+	batch(() => {
+		page.value = "site";
+		openId.value = id;
+	});
+	launch(loadDetail());
+	$metrix.invalidate();
+}
+async function loadDetail(parentSignal) {
+	const s = siteById(openId.value);
+	if (!s || s.detailGen === gen) return;
+	const account = session;
+	const g = gen;
+	s.detailGen = g;
+	s.detailErr = null;
+	sites.value = sites.value.slice();
+	const sp = SPANS[cfg.value.range];
+	const [from, to] = spanWindow(sp, /* @__PURE__ */ new Date());
+	if (detailController) detailController.abort();
+	const controller = new AbortController();
+	detailController = controller;
+	s.detailRequest = controller;
+	controller.signal.addEventListener("abort", () => {
+		if (s.detailRequest === controller) s.detailGen = -1;
+	}, { once: true });
+	const abort = () => controller.abort();
+	if (parentSignal) parentSignal.addEventListener("abort", abort, { once: true });
+	const timer = setTimeout(() => controller.abort(new Error(tr("The request timed out."))), 12e3);
+	loading.value++;
+	$metrix.invalidate();
+	const [pages, referrers, countries] = await Promise.allSettled([
+		apiMetrics(s.id, "path", from, to, 6, controller.signal),
+		apiMetrics(s.id, "referrer", from, to, 6, controller.signal),
+		apiMetrics(s.id, "country", from, to, 6, controller.signal)
+	]);
+	clearTimeout(timer);
+	if (parentSignal) parentSignal.removeEventListener("abort", abort);
+	if (g === gen) loading.value--;
+	const cur = siteById(s.id);
+	if (!cur || g !== gen || cur.detailRequest !== controller || detailController !== controller) return;
+	if (pages.status === "fulfilled") cur.pages = pages.value;
+	if (referrers.status === "fulfilled") cur.referrers = referrers.value;
+	if (countries.status === "fulfilled") cur.countries = countries.value;
+	for (const r of [
+		pages,
+		referrers,
+		countries
+	]) if (r.status === "rejected") {
+		cur.detailErr = redactError(r.reason, account);
+		break;
+	}
+	sites.value = sites.value.slice();
+	$metrix.invalidate();
+}
+function setRange(i) {
+	if (i === cfg.value.range || i < 0 || i >= SPANS.length) return;
+	cacheRange();
+	const cached = rangeCache.get(i);
+	batch(() => {
+		patchCfg({ range: i });
+		sites.value = cached ? cloneSites(cached.sites) : sites.value.map(emptySite);
+		loadedAt.value = cached ? cached.loadedAt : 0;
+		if (cached) buckets.value = cached.buckets.slice();
+	});
+	launch(refresh(true));
+}
+var stale = () => loadedAt.value === 0 || Date.now() - loadedAt.value > 6e4;
+function setCustomOrder(on) {
+	if (on === cfg.value.customOrder) return;
+	const patch = { customOrder: on };
+	if (on && cfg.value.order.length === 0) patch.order = ordered.value.map((s) => s.id);
+	patchCfg(patch);
+}
+function setOrder(order) {
+	patchCfg({
+		order,
+		customOrder: true
+	});
+}
+function toggleHidden(id) {
+	const hidden = cfg.value.hidden.slice();
+	const idx = hidden.indexOf(id);
+	if (idx >= 0) hidden.splice(idx, 1);
+	else hidden.push(id);
+	patchCfg({ hidden });
+}
+function moveRows(items, rows, to) {
+	const inRows = (i) => (rows ?? []).includes(i);
+	const picked = [];
+	const rest = [];
+	let at = to;
+	items.forEach((s, i) => {
+		if (inRows(i)) {
+			picked.push(s.id);
+			if (i < to) at--;
+		} else rest.push(s.id);
+	});
+	at = Math.min(Math.max(at, 0), rest.length);
+	return [
+		...rest.slice(0, at),
+		...picked,
+		...rest.slice(at)
+	];
+}
+function reorderVisible(vis, rows, to) {
+	const moved = moveRows(vis, rows, to);
+	const all = ordered.value.map((s) => s.id);
+	let j = 0;
+	for (let i = 0; i < all.length; i++) if (!cfg.value.hidden.includes(all[i])) all[i] = moved[j++];
+	setOrder(all);
+}
+function back() {
+	batch(() => {
+		page.value = "sites";
+		openId.value = "";
+	});
+}
+// src/bridge.ts
+var doc = undom();
+globalThis.document = doc;
+var nodeProto = Object.getPrototypeOf(doc.body);
+if (typeof nodeProto.contains !== "function") nodeProto.contains = function contains(target) {
+	for (let node = target; node; node = node.parentNode) if (node === this) return true;
+	return false;
+};
+try {
+	const textNode = doc.createTextNode("");
+	if (!("data" in textNode)) Object.defineProperty(Object.getPrototypeOf(textNode), "data", {
+		get() {
+			return this.nodeValue;
+		},
+		set(value) {
+			this.nodeValue = value;
+		}
+	});
+} catch {}
+var root = doc.createElement("root");
+doc.body.appendChild(root);
+var flushPending = null;
+options.debounceRendering = (cb) => {
+	if (flushPending) return;
+	flushPending = cb;
+	Promise.resolve().then(() => {
+		const run = flushPending;
+		if (!run) return;
+		flushPending = null;
+		run();
+		if (typeof $metrix !== "undefined") $metrix.invalidate();
+	});
+};
+var xpropSeq = 0;
+var xpropRegistry = /* @__PURE__ */ new Map();
+function C(type, props, ...children) {
+	if (typeof type === "function") return h(type, props ?? null, ...children);
+	const scalar = {};
+	const complex = {};
+	for (const key of Object.keys(props ?? {})) {
+		const value = props?.[key];
+		if (value === null || value === void 0) continue;
+		if (key === "key") {
+			scalar.xkey = value;
+			continue;
+		}
+		if (typeof value === "boolean" || typeof value === "object") complex[key] = value;
+		else scalar[key] = value;
+	}
+	if (Object.keys(complex).length > 0) {
+		const id = `xp${++xpropSeq}`;
+		xpropRegistry.set(id, complex);
+		scalar.xprops = id;
+	}
+	return h(type, {
+		...scalar,
+		xtype: type
+	}, ...children);
+}
+var EVENT_NAME = { onInput: "onChange" };
+var SKIP_OWN = /* @__PURE__ */ new Set([
+	"nodeType",
+	"nodeName",
+	"childNodes",
+	"attributes",
+	"__handlers",
+	"style",
+	"parentNode",
+	"__e",
+	"__a",
+	"namespace",
+	"xtype",
+	"xprops",
+	"xkey",
+	"ownerSVGElement",
+	"data",
+	"innerHTML"
+]);
+function domToTree(el, usedProps) {
+	if (el == null) return null;
+	if (el.nodeType === 3) return el.data != null ? el.data : el.nodeValue ?? "";
+	const props = {};
+	let key;
+	for (const prop of Object.keys(el)) {
+		if (SKIP_OWN.has(prop)) continue;
+		const value = el[prop];
+		if (value === void 0 || typeof value === "function") continue;
+		if (value !== null && typeof value === "object") continue;
+		props[prop] = value;
+	}
+	for (const attr of el.attributes) {
+		if (attr.name === "xtype" || attr.name === "xprops" || attr.name in props) continue;
+		if (attr.name === "xkey") {
+			key = attr.value;
+			continue;
+		}
+		props[attr.name] = attr.value;
+	}
+	const xid = el.getAttributeNS(null, "xprops");
+	if (xid && xpropRegistry.has(xid)) {
+		usedProps.add(xid);
+		Object.assign(props, xpropRegistry.get(xid));
+	}
+	if (el.__e) for (const eventKey of Object.keys(el.__e)) {
+		const fn = el.__e[eventKey];
+		if (typeof fn !== "function") continue;
+		props[EVENT_NAME[eventKey] ?? eventKey] = fn;
+	}
+	const node = {
+		type: el.getAttributeNS(null, "xtype") || el.nodeName.charAt(0) + el.nodeName.slice(1).toLowerCase(),
+		props,
+		children: []
+	};
+	if (key) node.key = key;
+	for (const child of el.childNodes) {
+		const rendered = domToTree(child, usedProps);
+		if (rendered === null || rendered === void 0) continue;
+		node.children.push(rendered);
+	}
+	return node;
+}
+function renderRootChildren(vnode) {
+	if (flushPending) {
+		const run = flushPending;
+		flushPending = null;
+		run();
+	}
+	render$1(vnode, root);
+	const children = [];
+	const usedProps = /* @__PURE__ */ new Set();
+	for (const child of root.childNodes) {
+		const node = domToTree(child, usedProps);
+		if (node !== null && node !== void 0) children.push(node);
+	}
+	for (const id of xpropRegistry.keys()) if (!usedProps.has(id)) xpropRegistry.delete(id);
+	return children;
+}
+// src/icons.ts
+var BRAND = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 428 389.11\"><g data-name=\"Layer 2\"><g data-name=\"Layer 4\"><circle cx=\"214.15\" cy=\"181\" r=\"171\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"20\"></circle><path fill=\"currentColor\" d=\"M413 134.11H15.29a15 15 0 0 0-15 15v15.3C.12 168 0 171.52 0 175.11c0 118.19 95.81 214 214 214 116.4 0 211.1-92.94 213.93-208.67 0-.44.07-.88.07-1.33v-30a15 15 0 0 0-15-15\"></path></g></g></svg>";
+var ICON = {
+	refresh: "ri:refresh-line",
+	settings: "ri:settings-3-line",
+	back: "ri:arrow-left-s-line",
+	external: "ri:arrow-right-up-line",
+	up: "ri:arrow-up-line",
+	down: "ri:arrow-down-line",
+	alert: "ri:error-warning-line",
+	grip: "ri:draggable"
+};
+// src/views.ts
+var K = {
+	muted: "textMuted",
+	faint: "textMuted",
+	hover: "surfaceHover",
+	press: "surfacePressed",
+	up: "success",
+	down: "danger",
+	viewsBar: "accentSubtle",
+	accent: "accent",
+	text: "text"
+};
+var GUT = 16;
+var PANEL_W = 360;
+var TX = (text, props) => C("Text", props ?? {}, String(text));
+function IconEl(props) {
+	const size = props.size || 14;
+	return C("Icon", {
+		...props.name ? { name: props.name } : { svg: props.svg },
+		fontSize: size,
+		width: size,
+		height: size,
+		shrink: 0,
+		...props.color ? { textColor: props.color } : {},
+		label: props.label,
+		tooltip: props.tip
+	});
+}
+var skeleton = (w, hgt, extra) => C("Box", {
+	width: w,
+	height: hgt,
+	radius: 4,
+	background: K.hover,
+	...extra
+});
+function Sparkline(props) {
+	const values = props.values ?? [];
+	const hgt = props.height || 20;
+	const sizing = props.width ? {
+		width: props.width,
+		shrink: 0
+	} : {
+		grow: 1,
+		minWidth: 0,
+		fillWidth: true
+	};
+	if (values.length < 2) return C("Box", {
+		height: hgt,
+		...sizing
+	});
+	const color = Math.max(...values, 0) === 0 ? K.faint : props.color ?? K.accent;
+	return C("Chart", {
+		type: "area",
+		axes: false,
+		grid: false,
+		curve: "monotone",
+		height: hgt,
+		strokeWidth: props.wide ? 1.75 : 1.5,
+		label: props.label,
+		...sizing,
+		series: [{
+			name: props.name || "",
+			color,
+			fill: {
+				from: .2,
+				to: .02
+			},
+			points: values.map((y, i) => ({
+				x: i,
+				y
+			}))
+		}]
+	});
+}
+function IconButton(props) {
+	const icon = props.busy ? C("Icon", {
+		name: props.name,
+		fontSize: 15,
+		width: 15,
+		height: 15,
+		shrink: 0,
+		textColor: K.muted,
+		label: props.label,
+		keyframes: {
+			duration: 900,
+			repeat: -1,
+			ease: "linear",
+			frames: [{
+				at: 0,
+				rotate: 0
+			}, {
+				at: 1,
+				rotate: 360
+			}]
+		}
+	}) : C(IconEl, {
+		name: props.name,
+		size: 15,
+		color: K.muted
+	});
+	return C("Column", {
+		width: 28,
+		height: 28,
+		center: true,
+		radius: 7,
+		label: props.label,
+		tooltip: props.label,
+		cursor: "pointer",
+		hover: { background: K.hover },
+		pressed: { background: K.press },
+		onClick: props.onClick,
+		key: props.k
+	}, icon);
+}
+function TextButton(props) {
+	const kids = [];
+	if (props.icon && props.iconFirst) kids.push(C(IconEl, {
+		name: props.icon,
+		size: 14
+	}));
+	kids.push(TX(props.label, { noWrap: true }));
+	if (props.icon && !props.iconFirst) kids.push(C(IconEl, {
+		name: props.icon,
+		size: 12
+	}));
+	return C("Row", {
+		padding: [4, 8],
+		gap: 3,
+		radius: 6,
+		fontSize: 12,
+		fontWeight: 500,
+		alignItems: "center",
+		textColor: K.muted,
+		cursor: "pointer",
+		hover: {
+			background: K.hover,
+			textColor: K.text
+		},
+		pressed: {
+			background: K.press,
+			textColor: K.text
+		},
+		label: props.label,
+		tooltip: props.tip,
+		onClick: props.onClick,
+		key: props.k
+	}, ...kids);
+}
+function Delta(props) {
+	const [fraction, ok] = change(props.cur, props.prev);
+	const base = {
+		gap: 1,
+		alignItems: "center",
+		fontSize: props.size || 11,
+		fontWeight: 500,
+		fontFeatures: "tnum"
+	};
+	if (!ok && props.cur === 0) return C("Row", {
+		...base,
+		textColor: K.faint
+	}, TX("—"));
+	if (!ok) return C("Row", {
+		...base,
+		textColor: K.faint
+	}, TX(tr("new"), { noWrap: true }));
+	if (Math.abs(fraction) < .005) return C("Row", {
+		...base,
+		textColor: K.muted
+	}, TX("0%"));
+	const good = fraction > 0 !== Boolean(props.worse);
+	return C("Row", {
+		...base,
+		textColor: good ? K.up : K.down,
+		label: fill(tr(fraction > 0 ? "up {p}" : "down {p}"), { p: percent(fraction) })
+	}, C(IconEl, {
+		name: fraction > 0 ? ICON.up : ICON.down,
+		size: 10
+	}), TX(percent(fraction), { noWrap: true }));
+}
+function Live(props) {
+	const n = props.n | 0;
+	if (n <= 0 && !props.long) return null;
+	return C("Row", {
+		gap: 5,
+		alignItems: "center",
+		fontSize: 11,
+		tooltip: fill(tr(n === 1 ? "{n} visitor in the last 5 minutes" : "{n} visitors in the last 5 minutes"), { n })
+	}, C("Box", {
+		width: 6,
+		height: 6,
+		radius: 3,
+		background: n > 0 ? K.up : K.faint
+	}), TX(props.long ? fill(tr("{n} online"), { n }) : String(n), {
+		fontFeatures: "tnum",
+		noWrap: true,
+		textColor: n > 0 ? K.up : K.muted,
+		fontWeight: n > 0 ? 500 : void 0
+	}));
+}
+function rangeChanged(value) {
+	setRange(SPANS.findIndex((span) => span.label === value));
+}
+function showSettings() {
+	page.value = "settings";
+}
+function Header() {
+	return C("Column", { gap: 0 }, C("Row", {
+		padding: [
+			12,
+			12,
+			8,
+			GUT
+		],
+		gap: 4
+	}, C("Segmented", {
+		key: "range",
+		options: SPANS.map((span) => span.label),
+		value: SPANS[cfg.value.range].label,
+		label: tr("Range"),
+		onChange: rangeChanged
+	}), C("Spacer"), C(IconButton, {
+		k: "refresh",
+		name: ICON.refresh,
+		label: tr("Refresh"),
+		busy: loading.value > 0,
+		onClick: launchRefresh
+	}), C(IconButton, {
+		k: "settings",
+		name: ICON.settings,
+		label: tr("Settings"),
+		onClick: showSettings
+	})), C("Divider"));
+}
+function OrderMenu() {
+	const custom = cfg.value.customOrder;
+	return C("MenuButton", {
+		key: "order",
+		label: custom ? tr("in your order") : tr("by visitors"),
+		tooltip: tr("Drag websites to put them in your order"),
+		padding: [2, 5],
+		gap: 3,
+		radius: 5,
+		alignItems: "center",
+		hover: {
+			background: K.hover,
+			textColor: K.muted
+		},
+		menu: [{
+			label: tr("Most Visitors First"),
+			checked: !custom,
+			onClick: () => setCustomOrder(false)
+		}, {
+			label: tr("Your Order"),
+			checked: custom,
+			onClick: () => setCustomOrder(true)
+		}]
+	});
+}
+function Summary() {
+	const [cur, prev, visitors, active, loaded] = totals.value;
+	const hasSites = sites.value.length > 0;
+	return C("Column", {
+		padding: [
+			12,
+			GUT,
+			4,
+			GUT
+		],
+		gap: 6
+	}, C("Row", { gap: 6 }, TX(tr("Visitors"), {
+		fontSize: 12,
+		fontWeight: 500,
+		textColor: K.muted
+	}), C("Spacer"), C(Live, {
+		n: active,
+		long: true
+	})), C("Row", {
+		alignItems: "end",
+		gap: 10
+	}, loaded && hasSites ? [TX(count(cur.visitors ?? 0), {
+		fontSize: 30,
+		fontWeight: 650,
+		fontFeatures: "tnum",
+		letterSpacing: -.6,
+		noWrap: true
+	}), C("Row", { margin: [
+		0,
+		0,
+		6,
+		0
+	] }, C(Delta, {
+		cur: cur.visitors ?? 0,
+		prev: prev.visitors ?? 0
+	}))] : skeleton(96, 26, { margin: [
+		6,
+		0,
+		4,
+		0
+	] }), C("Spacer"), loaded && hasSites ? C("Column", {
+		alignItems: "end",
+		margin: [
+			0,
+			0,
+			5,
+			0
+		]
+	}, C("Row", {
+		gap: 4,
+		alignItems: "center"
+	}, TX(count(cur.pageviews ?? 0), {
+		fontWeight: 600,
+		fontFeatures: "tnum"
+	}), TX(tr("views"), { textColor: K.muted }))) : null), C("Row", { margin: [
+		8,
+		0,
+		0,
+		0
+	] }, visitors.length > 1 ? C(Sparkline, {
+		values: visitors,
+		height: 52,
+		wide: true,
+		label: fill(tr("Visitors · {range}"), { range: tr(SPANS[cfg.value.range].long) }),
+		name: tr("Visitors")
+	}) : skeleton(0, 52, {
+		grow: 1,
+		fillWidth: true,
+		minWidth: 0
+	})));
+}
+function SiteRow(props) {
+	const s = props.s;
+	return C("Row", {
+		key: s.id,
+		padding: [10, 10],
+		gap: 8,
+		radius: 8,
+		alignItems: "center",
+		label: s.name,
+		cursor: "pointer",
+		hover: { background: K.hover },
+		pressed: { background: K.press },
+		onClick: () => openSite(s.id)
+	}, C("Column", {
+		grow: 1,
+		shrink: 1,
+		minWidth: 0,
+		gap: 1
+	}, C("Row", {
+		gap: 6,
+		grow: 1,
+		shrink: 1,
+		minWidth: 0
+	}, TX(s.name, {
+		tooltip: s.name,
+		grow: 1,
+		fontWeight: 500,
+		singleLine: true,
+		minWidth: 0,
+		shrink: 1
+	}), s.active > 0 ? C(Live, { n: s.active }) : null), TX(s.domain || "—", {
+		tooltip: s.domain || "—",
+		fontSize: 12,
+		textColor: K.muted,
+		singleLine: true,
+		minWidth: 0,
+		shrink: 1
+	})), !s.loaded ? skeleton(48, 20) : s.err && !s.cur.visitors ? C(IconEl, {
+		name: ICON.alert,
+		size: 13,
+		color: K.down,
+		label: s.err,
+		tip: s.err
+	}) : C(Sparkline, {
+		values: s.visitors,
+		width: 48,
+		height: 20,
+		label: s.name,
+		name: tr("Visitors")
+	}), C("Column", {
+		width: 58,
+		shrink: 0,
+		minWidth: 0,
+		alignItems: "end",
+		gap: 1
+	}, !s.loaded ? [skeleton(32, 11, { margin: [2, 0] }), skeleton(24, 9, { margin: [2, 0] })] : [TX(count(s.cur.visitors ?? 0), {
+		fontWeight: 600,
+		fontFeatures: "tnum",
+		singleLine: true,
+		minWidth: 0
+	}), C(Delta, {
+		cur: s.cur.visitors ?? 0,
+		prev: s.prev.visitors ?? 0
+	})]));
+}
+function SkeletonRow(props) {
+	return C("Row", {
+		padding: [10, 10],
+		gap: 8,
+		key: props.k
+	}, C("Column", {
+		grow: 1,
+		shrink: 1,
+		minWidth: 0,
+		gap: 6
+	}, skeleton(120, 11), skeleton(80, 9)), skeleton(48, 20), C("Column", {
+		width: 58,
+		shrink: 0,
+		minWidth: 0,
+		alignItems: "end",
+		gap: 6
+	}, skeleton(32, 11), skeleton(24, 9)));
+}
+function Problem(props) {
+	return C("Column", {
+		grow: 1,
+		center: true,
+		gap: 6,
+		padding: [24, 32]
+	}, props.error ? C(IconEl, {
+		name: ICON.alert,
+		size: 22,
+		color: "danger"
+	}) : null, TX(props.title, {
+		fontSize: 14,
+		fontWeight: 600,
+		textAlign: "center"
+	}), TX(props.detail, {
+		fontSize: 12,
+		textColor: K.muted,
+		textAlign: "center",
+		lineHeight: 1.35
+	}), C("Row", {
+		gap: 8,
+		margin: [
+			10,
+			0,
+			0,
+			0
+		]
+	}, listErr.value ? C("Button", {
+		key: "retry",
+		onClick: launchRefresh
+	}, tr("Try again")) : null, C("Button", {
+		key: "open-settings",
+		onClick: showSettings
+	}, tr("Settings"))));
+}
+function ListBody() {
+	const vis = visible.value;
+	if (listErr.value && sites.value.length === 0) return C(Problem, {
+		title: tr("Couldn't load your websites"),
+		detail: listErr.value,
+		error: true
+	});
+	if (sites.value.length === 0 && loading.value > 0) return [C(Summary), C("Column", { padding: [4, 6] }, [
+		0,
+		1,
+		2,
+		3
+	].map((i) => C(SkeletonRow, { k: i })))];
+	if (vis.length === 0) return sites.value.length === 0 ? C(Problem, {
+		title: tr("No websites yet"),
+		detail: tr("Add a website in Umami, and it shows up here.")
+	}) : C(Problem, {
+		title: tr("Every website is hidden"),
+		detail: tr("Choose the websites to show in Settings.")
+	});
+	return [
+		listErr.value ? C("Column", {
+			padding: [8, GUT],
+			gap: 4
+		}, TX(listErr.value, {
+			fontSize: 12,
+			textColor: K.muted
+		}), C("Button", { onClick: launchRefresh }, tr("Try again"))) : null,
+		C(Summary),
+		C("Row", {
+			padding: [
+				8,
+				GUT,
+				2,
+				GUT
+			],
+			gap: 2,
+			alignItems: "center",
+			fontSize: 11,
+			fontWeight: 500,
+			textColor: K.faint
+		}, TX(tr("Websites")), C(OrderMenu), C("Spacer"), TX(tr("Visitors"))),
+		C("List", {
+			key: "sites",
+			grow: 1,
+			minHeight: 0,
+			fillWidth: true,
+			padding: [
+				0,
+				6,
+				6,
+				6
+			],
+			label: tr("Websites"),
+			onReorder: (rows, to) => reorderVisible(vis, rows, to)
+		}, vis.map((s) => C(SiteRow, {
+			s,
+			key: s.id
+		})))
+	];
+}
+function ListPage() {
+	return [C(Header), C(ListBody)];
+}
+function metricCells(s) {
+	const perVisit = (st) => st.visits ? (st.pageviews ?? 0) / st.visits : 0;
+	const curVisitors = s.cur.visitors ?? 0;
+	const prevVisitors = s.prev.visitors ?? 0;
+	const curVisits = s.cur.visits ?? 0;
+	const prevVisits = s.prev.visits ?? 0;
+	const curPageviews = s.cur.pageviews ?? 0;
+	const prevPageviews = s.prev.pageviews ?? 0;
+	return [
+		{
+			label: tr("Visitors"),
+			value: count(curVisitors),
+			cur: curVisitors,
+			prev: prevVisitors
+		},
+		{
+			label: tr("Visits"),
+			value: count(curVisits),
+			cur: curVisits,
+			prev: prevVisits
+		},
+		{
+			label: tr("Views"),
+			value: count(curPageviews),
+			cur: curPageviews,
+			prev: prevPageviews
+		},
+		{
+			label: tr("Views per visit"),
+			value: perVisit(s.cur).toFixed(1),
+			cur: perVisit(s.cur),
+			prev: perVisit(s.prev)
+		},
+		{
+			label: tr("Bounce rate"),
+			value: percent(bounceRate(s.cur)),
+			cur: bounceRate(s.cur),
+			prev: bounceRate(s.prev),
+			worse: true
+		},
+		{
+			label: tr("Visit duration"),
+			value: duration(visitDur(s.cur)),
+			cur: visitDur(s.cur),
+			prev: visitDur(s.prev)
+		}
+	];
+}
+function metricsGrid(s) {
+	return C("Grid", {
+		columns: 3,
+		fillWidth: true,
+		minWidth: 0,
+		gapX: 12,
+		gapY: 18
+	}, metricCells(s).map((m) => C("Column", {
+		gap: 3,
+		minWidth: 0,
+		fillWidth: true,
+		key: m.label
+	}, TX(m.label, {
+		fontSize: 11,
+		textColor: K.muted,
+		singleLine: true,
+		minWidth: 0,
+		shrink: 1
+	}), !s.loaded ? [skeleton(48, 16, { margin: [2, 0] }), skeleton(28, 9)] : [TX(m.value, {
+		fontSize: 17,
+		fontWeight: 600,
+		fontFeatures: "tnum",
+		singleLine: true,
+		minWidth: 0,
+		letterSpacing: -.2
+	}), C(Delta, {
+		cur: m.cur,
+		prev: m.prev,
+		worse: m.worse
+	})])));
+}
+var legend = (color, label) => C("Row", {
+	gap: 5,
+	alignItems: "center"
+}, C("Box", {
+	width: 8,
+	height: 8,
+	radius: 2,
+	background: color
+}), TX(label, { noWrap: true }));
+function DetailChart(props) {
+	const s = props.s;
+	const bks = buckets.value;
+	if (bks.length === 0 || s.views.length !== bks.length || s.visitors.length !== bks.length) return C("Box", {
+		height: 150,
+		radius: 8,
+		background: K.hover
+	});
+	return C("Column", { gap: 8 }, C("Row", {
+		gap: 12,
+		fontSize: 11,
+		textColor: K.muted
+	}, legend(K.accent, tr("Visitors")), legend(K.viewsBar, tr("Views")), C("Spacer")), C("Chart", {
+		type: "bar",
+		xKind: "time",
+		height: 150,
+		fillWidth: true,
+		minWidth: 0,
+		hover: true,
+		label: tr(SPANS[cfg.value.range].hours ? "Visitors and views by hour" : "Visitors and views by day"),
+		series: [{
+			name: tr("Views"),
+			color: K.viewsBar,
+			points: bks.map((b, i) => ({
+				x: b.getTime(),
+				y: s.views[i]
+			}))
+		}, {
+			name: tr("Visitors"),
+			color: K.accent,
+			points: bks.map((b, i) => ({
+				x: b.getTime(),
+				y: s.visitors[i]
+			}))
+		}]
+	}));
+}
+function Breakdown(props) {
+	const rows = props.rows;
+	return C("Column", {
+		gap: 4,
+		key: props.k
+	}, C("Row", {
+		fontSize: 12,
+		fontWeight: 500,
+		textColor: K.faint,
+		padding: [
+			0,
+			0,
+			2,
+			0
+		]
+	}, TX(props.title, { grow: 1 }), TX(props.unit)), props.loading ? [
+		0,
+		1,
+		2
+	].map((i) => C("Row", {
+		key: i,
+		height: 26,
+		alignItems: "center"
+	}, skeleton(160 - i * 36, 10))) : !rows || rows.length === 0 ? TX(tr("Nothing in this range"), {
+		fontSize: 12,
+		textColor: K.faint,
+		padding: [4, 0]
+	}) : rows.map((m, i) => {
+		const top = Math.max(Number(rows[0].y) || 0, 1);
+		const share = Math.max(0, Math.min(100, (Number(m.y) || 0) / top * 100));
+		return C("Box", {
+			key: i,
+			height: 26
+		}, C("Box", {
+			absolute: true,
+			top: 0,
+			bottom: 0,
+			left: 0,
+			widthPercent: share,
+			radius: 5,
+			background: K.accent,
+			opacity: .1
+		}), C("Row", {
+			fill: true,
+			padding: [0, 8],
+			gap: 8,
+			alignItems: "center",
+			fontSize: 12
+		}, TX(pathLabel(props.kind, m.x), {
+			singleLine: true,
+			minWidth: 0,
+			grow: 1,
+			shrink: 1,
+			tooltip: String(m.x)
+		}), TX(count(m.y), {
+			fontFeatures: "tnum",
+			textColor: K.muted,
+			noWrap: true
+		})));
+	}));
+}
+function AlertRow(props) {
+	return props.err ? C("Row", {
+		gap: 6,
+		alignItems: "center",
+		fontSize: 12,
+		textColor: K.muted
+	}, C(IconEl, {
+		name: ICON.alert,
+		size: 14,
+		color: K.down
+	}), TX(props.err, { grow: 1 })) : null;
+}
+var BREAKDOWNS = [
+	{
+		k: "pages",
+		title: "Pages",
+		unit: "Views",
+		kind: "path"
+	},
+	{
+		k: "referrers",
+		title: "Referrers",
+		unit: "Visitors",
+		kind: "referrer"
+	},
+	{
+		k: "countries",
+		title: "Countries",
+		unit: "Visitors",
+		kind: "country"
+	}
+];
+function SitePage() {
+	const s = openSiteData.value;
+	if (!s) {
+		back();
+		return null;
+	}
+	const url = dashboardURL(s.id);
+	const g = currentGen();
+	return [
+		C(Header),
+		C("Row", { padding: [
+			0,
+			10,
+			4,
+			8
+		] }, C(TextButton, {
+			k: "back",
+			label: tr("Websites"),
+			icon: ICON.back,
+			iconFirst: true,
+			onClick: back
+		}), C("Spacer"), url ? C(TextButton, {
+			k: "open",
+			label: tr("Open in Umami"),
+			icon: ICON.external,
+			tip: url,
+			onClick: () => $metrix.openURL(url)
+		}) : null),
+		C("Scroll", {
+			key: `detail-${s.id}`,
+			grow: 1,
+			minHeight: 0,
+			fillWidth: true,
+			padding: [
+				4,
+				GUT,
+				GUT,
+				GUT
+			],
+			gap: 18
+		}, C("Column", { gap: 2 }, C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, TX(s.name, {
+			fontSize: 17,
+			fontWeight: 650,
+			singleLine: true,
+			minWidth: 0,
+			shrink: 1
+		}), C(Live, {
+			n: s.active,
+			long: true
+		})), s.domain ? TX(s.domain, {
+			fontSize: 12,
+			textColor: K.muted,
+			singleLine: true,
+			minWidth: 0,
+			shrink: 1
+		}) : null), C(AlertRow, { err: s.err }), !s.loaded || s.statsAvailable ? metricsGrid(s) : null, s.seriesAvailable ? C(DetailChart, { s }) : null, C(AlertRow, { err: s.detailErr }), ...BREAKDOWNS.map((b) => C(Breakdown, {
+			k: b.k,
+			title: tr(b.title),
+			unit: tr(b.unit),
+			kind: b.kind,
+			rows: s[b.k],
+			loading: s.detailGen === g && s[b.k] === null && !s.detailErr
+		})))
+	];
+}
+function Mark(props) {
+	return C("Column", {
+		width: 44,
+		height: 44,
+		radius: 11,
+		background: "surfaceHover",
+		center: true,
+		alignSelf: "start",
+		...props
+	}, C(IconEl, {
+		svg: BRAND,
+		size: 30,
+		color: "text"
+	}));
+}
+var section = (title, children) => C("Column", {
+	gap: 10,
+	shrink: 0,
+	key: title || "top"
+}, title ? TX(title, {
+	fontSize: 11,
+	fontWeight: 500,
+	textColor: K.faint
+}) : null, ...children);
+function SettingsPage() {
+	const connected = configured();
+	const all = ordered.value;
+	const mode = cfg.value.customOrder ? 1 : 0;
+	return [connected ? C("Row", { padding: [
+		12,
+		12,
+		4,
+		8
+	] }, C(TextButton, {
+		k: "back",
+		label: tr("Websites"),
+		icon: ICON.back,
+		iconFirst: true,
+		onClick: back
+	})) : null, C("Scroll", {
+		key: "settings",
+		grow: 1,
+		minHeight: 0,
+		fillWidth: true,
+		padding: [
+			connected ? 4 : 28,
+			GUT,
+			GUT,
+			GUT
+		]
+	}, C("Column", {
+		gap: 20,
+		shrink: 0,
+		fillWidth: true,
+		minWidth: 0
+	}, C("Column", { gap: 4 }, connected ? TX(tr("Settings"), {
+		fontSize: 17,
+		fontWeight: 650
+	}) : [
+		C(Mark, { margin: [
+			0,
+			0,
+			12,
+			0
+		] }),
+		TX(tr("Connect to Umami"), {
+			fontSize: 17,
+			fontWeight: 650
+		}),
+		TX(tr("Set the API endpoint and either an API key or your self-hosted username and password in this dashboard's inputs."), {
+			fontSize: 12,
+			textColor: K.muted,
+			lineHeight: 1.4
+		})
+	]), section(tr("Notifications"), [
+		C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, TX(tr("Live visitor alerts"), {
+			grow: 1,
+			shrink: 1,
+			minWidth: 0
+		}), C("Switch", {
+			key: "notify-enabled",
+			label: tr("Notify when live visitors exceed the threshold"),
+			shrink: 0,
+			value: cfg.value.notifyEnabled,
+			onChange: (value) => patchCfg({ notifyEnabled: value })
+		})),
+		TX(tr("Visitor threshold"), {
+			fontSize: 12,
+			textColor: K.muted
+		}),
+		C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, C("TextInput", {
+			key: "notify-threshold",
+			label: tr("Visitor threshold"),
+			placeholder: "100",
+			value: notifyDraft.value,
+			grow: 1,
+			shrink: 1,
+			minWidth: 0,
+			onChange: (value) => {
+				notifyDraft.value = String(value);
+				notifyError.value = "";
+			},
+			onSubmit: (value) => saveThreshold(value)
+		}), C("Button", {
+			key: "notify-save",
+			shrink: 0,
+			onClick: () => saveThreshold()
+		}, TX(tr("Save")))),
+		notifyError.value ? TX(notifyError.value, {
+			fontSize: 12,
+			textColor: K.down
+		}) : null,
+		TX(tr("Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise."), {
+			fontSize: 12,
+			textColor: K.muted,
+			lineHeight: 1.4
+		})
+	]), connected && sites.value.length > 0 ? section(tr("Websites"), [
+		C("Segmented", {
+			key: "order-mode",
+			items: [{
+				label: tr("Most visitors first"),
+				value: "visitors"
+			}, {
+				label: tr("Your order"),
+				value: "custom"
+			}],
+			value: mode ? "custom" : "visitors",
+			label: tr("Order"),
+			alignSelf: "start",
+			onChange: (v) => setCustomOrder(v === "custom")
+		}),
+		TX(tr("Drag websites to put them in your order, here or in the list."), {
+			fontSize: 11,
+			textColor: K.muted
+		}),
+		C("Column", {
+			height: all.length * 48,
+			shrink: 0,
+			fillWidth: true,
+			minWidth: 0
+		}, C("List", {
+			key: "all-sites",
+			margin: [0, -6],
+			label: tr("Websites"),
+			grow: 1,
+			minHeight: 0,
+			onReorder: (rows, to) => setOrder(moveRows(all, rows, to))
+		}, all.map((s) => C("Row", {
+			key: s.id,
+			gap: 8,
+			height: 48,
+			shrink: 0,
+			padding: [0, 6],
+			radius: 8,
+			alignItems: "center",
+			cursor: "grab"
+		}, C(IconEl, {
+			name: ICON.grip,
+			size: 14,
+			color: K.faint
+		}), C("Column", {
+			grow: 1,
+			shrink: 1,
+			minWidth: 0,
+			gap: 1
+		}, TX(s.name, {
+			singleLine: true,
+			minWidth: 0,
+			shrink: 1
+		}), TX(s.domain || "—", {
+			tooltip: s.domain || "—",
+			fontSize: 12,
+			textColor: K.muted,
+			singleLine: true,
+			minWidth: 0,
+			shrink: 1
+		})), C("Switch", {
+			value: !cfg.value.hidden.includes(s.id),
+			label: fill(tr("Show {name}"), { name: s.name }),
+			onChange: () => toggleHidden(s.id)
+		})))))
+	]) : null))];
+}
+function App() {
+	if (page.value === "settings") return C(SettingsPage);
+	if (page.value === "site" && openSiteData.value) return C(SitePage);
+	return C(ListPage);
+}
+function panelTree() {
+	const children = renderRootChildren(h(App, null));
+	if (children.length === 0) children.push({
+		type: "Text",
+		props: { padding: 16 },
+		children: [tr("Loading Umami…")]
+	});
+	return {
+		type: "Column",
+		props: {
+			fontSize: 13,
+			textColor: K.text,
+			preferredWidth: PANEL_W,
+			fill: true,
+			minWidth: 0,
+			minHeight: 0,
+			safeArea: true,
+			gap: 0,
+			shortcuts: {
+				"CmdOrCtrl+R": () => {
+					if (configured()) launchRefresh();
+				},
+				"CmdOrCtrl+1": () => {
+					if (configured()) setRange(0);
+				},
+				"CmdOrCtrl+2": () => {
+					if (configured()) setRange(1);
+				},
+				"CmdOrCtrl+3": () => {
+					if (configured()) setRange(2);
+				},
+				"CmdOrCtrl+4": () => {
+					if (configured()) setRange(3);
+				},
+				"CmdOrCtrl+,": () => {
+					if (configured()) page.value = "settings";
+				},
+				Escape: () => {
+					if (configured() && page.value !== "sites") back();
+				}
+			}
+		},
+		children
+	};
+}
+function widgetData() {
+	const list = visible.value;
+	const [cur, prev, visitors] = totals.value;
+	return {
+		title: list.length === 1 ? list[0].domain || list[0].name || "Umami" : list.length > 1 ? fill(tr("{n} websites"), { n: list.length }) : "Umami",
+		label: list.length > 1 ? tr("Visitors · sum") : "",
+		ready: configured() && list.length > 0 && list.every((s) => [
+			"pageviews",
+			"visitors",
+			"visits"
+		].every((key) => Number.isFinite(s.cur[key]))),
+		message: !configured() ? tr("Open Umami to configure your websites.") : listErr.value || (list.some((s) => s.err) ? tr("Couldn't load statistics. Open the dashboard to retry.") : loading.value > 0 ? tr("Loading websites…") : tr("No websites to show. Open the dashboard to choose websites.")),
+		metrics: metricCells({
+			cur,
+			prev
+		}).slice(0, 4),
+		values: visitors,
+		chart: "area",
+		live: liveTotal.value,
+		ranks: list.filter((s) => Number.isFinite(s.cur.visitors)).map((s) => ({
+			x: s.domain || s.name,
+			y: s.cur.visitors ?? 0
+		})).sort((a, b) => b.y - a.y),
+		rankTitle: tr("Websites"),
+		rankUnit: tr("Visitors")
+	};
+}
+function widgetNode(type, props = {}, ...children) {
+	const flat = [];
+	const push = (items) => {
+		for (const item of items) if (Array.isArray(item)) push(item);
+		else if (item !== null && item !== void 0 && item !== false) flat.push(item);
+	};
+	push(children);
+	return {
+		type,
+		props,
+		children: flat
+	};
+}
+var widgetText = (text, props = {}) => widgetNode("Text", {
+	fontSize: 12,
+	...props
+}, String(text));
+function widgetDelta(metric) {
+	const [fraction, comparable] = change(metric.cur, metric.prev);
+	if (!comparable) return widgetText(metric.cur === 0 ? "—" : tr("new"), {
+		fontSize: 11,
+		color: "secondary"
+	});
+	if (Math.abs(fraction) < .005) return widgetText("0%", {
+		fontSize: 11,
+		color: "secondary"
+	});
+	const good = fraction > 0 !== Boolean(metric.worse);
+	return widgetText(`${fraction > 0 ? "↑ " : "↓ "}${percent(Math.abs(fraction))}`, {
+		fontSize: 11,
+		fontWeight: 500,
+		color: good ? "success" : "error"
+	});
+}
+var widgetPrimary = (metric, label, size) => widgetNode("Column", { gap: 2 }, widgetText(metric.value, {
+	fontSize: size,
+	fontWeight: 700,
+	maxLines: 1
+}), widgetNode("Row", {
+	gap: 6,
+	alignItems: "center"
+}, widgetText(label, {
+	fontSize: 11,
+	color: "secondary",
+	maxLines: 1
+}), widgetDelta(metric)));
+var widgetMetric = (metric) => widgetNode("Column", { gap: 2 }, widgetText(metric.label, {
+	fontSize: 11,
+	color: "secondary",
+	maxLines: 1
+}), widgetNode("Row", {
+	gap: 5,
+	alignItems: "center"
+}, widgetText(metric.value, {
+	fontSize: 15,
+	fontWeight: 600,
+	maxLines: 1
+}), widgetDelta(metric)));
+var widgetLive = (n) => Number.isFinite(n) ? widgetText(`● ${fill(tr("{n} online"), { n: count(n) })}`, {
+	fontSize: 11,
+	fontWeight: 500,
+	color: n > 0 ? "success" : "secondary",
+	maxLines: 1
+}) : null;
+function widgetTrend(values, type, height) {
+	if (!values || values.length < 2) return null;
+	const step = Math.ceil(values.length / 60);
+	const points = [];
+	for (let i = 0; i < values.length; i += step) points.push(values.slice(i, i + step).reduce((a, b) => a + (b || 0), 0));
+	return widgetNode("Chart", {
+		type,
+		...height ? { height } : {},
+		series: [{
+			color: Math.max(...points) > 0 ? "accent" : "secondary",
+			points
+		}]
+	});
+}
+var widgetRanks = (title, unit, rows) => widgetNode("Column", { gap: 7 }, widgetNode("Row", { gap: 6 }, widgetText(title, {
+	fontSize: 11,
+	fontWeight: 600,
+	color: "secondary"
+}), widgetNode("Spacer"), widgetText(unit, {
+	fontSize: 11,
+	color: "secondary"
+})), rows.slice(0, 3).map((row) => widgetNode("Row", { gap: 8 }, widgetText(row.x || "/", { maxLines: 1 }), widgetNode("Spacer"), widgetText(count(row.y), { fontWeight: 600 }))));
+function widgetSummary(family, d) {
+	const windows = $metrix.platform === "windows";
+	const heading = widgetNode("Row", {
+		gap: 6,
+		alignItems: "center"
+	}, widgetNode("Icon", {
+		svg: BRAND,
+		size: 14
+	}), widgetText(d.title, {
+		fontSize: 13,
+		fontWeight: 600,
+		maxLines: 1
+	}), widgetNode("Spacer"), widgetText(SPANS[cfg.value.range].label, {
+		fontSize: 11,
+		fontWeight: 600,
+		color: "secondary"
+	}));
+	if (!d.ready) return widgetNode("Column", { gap: 0 }, heading, widgetNode("Spacer"), widgetText(d.message, {
+		color: "secondary",
+		textAlign: "center"
+	}), widgetNode("Spacer"));
+	const [first, ...rest] = d.metrics;
+	const label = d.label || first.label;
+	const live = widgetLive(d.live);
+	const metrics = (list, cell) => widgetNode("Grid", {
+		columns: windows ? Math.max(1, Math.min(3, list.length)) : 3,
+		gap: 12
+	}, list.map(cell));
+	if (windows && family === "small") return widgetNode("Column", { gap: 8 }, heading, widgetNode("Row", {
+		gap: 12,
+		alignItems: "center"
+	}, widgetNode("Column", {
+		gap: 3,
+		width: 112
+	}, widgetPrimary(first, label, 28), live), widgetTrend(d.values, d.chart)));
+	if (family === "small") return widgetNode("Column", { gap: 8 }, heading, widgetNode("Column", { gap: 3 }, widgetPrimary(first, label, 30), live), widgetTrend(d.values, d.chart));
+	if (family === "medium" && !windows) return widgetNode("Column", { gap: 10 }, heading, widgetNode("Row", {
+		gap: 16,
+		alignItems: "end"
+	}, widgetNode("Column", {
+		gap: 3,
+		width: 124
+	}, widgetPrimary(first, label, 30), live), widgetTrend(d.values, d.chart)), metrics(rest.slice(0, 3), (m) => widgetNode("Column", { gap: 1 }, widgetText(m.value, {
+		fontSize: 13,
+		fontWeight: 600,
+		maxLines: 1
+	}), widgetText(m.label, {
+		fontSize: 11,
+		color: "secondary",
+		maxLines: 1
+	}))));
+	return widgetNode("Column", { gap: 12 }, heading, widgetNode("Row", {
+		gap: 8,
+		alignItems: "end"
+	}, widgetPrimary(first, label, 34), widgetNode("Spacer"), live), widgetTrend(d.values, d.chart), metrics(rest.slice(0, family === "medium" ? 3 : 6), widgetMetric), family === "large" && d.ranks && d.ranks.length > 1 ? widgetNode("Column", { gap: 10 }, widgetNode("Divider"), widgetRanks(d.rankTitle, d.rankUnit, d.ranks)) : null);
+}
+var notchText = (text, props) => widgetNode("Text", {
+	fontSize: 12,
+	singleLine: true,
+	...props
+}, String(text));
+var notchMark = (size) => widgetNode("Icon", {
+	svg: BRAND,
+	width: size,
+	height: size,
+	fontSize: size,
+	textColor: "text"
+});
+function notchExpanded(d, live) {
+	if (!d.ready) return widgetNode("Column", {
+		padding: [16, 12],
+		fillWidth: true,
+		alignItems: "center"
+	}, notchText(d.message, {
+		textColor: K.muted,
+		textAlign: "center",
+		singleLine: false
+	}));
+	return widgetNode("Column", {
+		gap: 12,
+		padding: [10, 14],
+		fillWidth: true
+	}, widgetNode("Row", {
+		gap: 8,
+		alignItems: "center",
+		fillWidth: true
+	}, notchText(d.title, {
+		fontSize: 13,
+		fontWeight: 600,
+		grow: 1,
+		minWidth: 0
+	}), live === null ? null : notchText(fill(tr("{n} online"), { n: count(live) }), {
+		fontSize: 11,
+		textColor: live > 0 ? K.up : K.muted
+	}), notchText(SPANS[cfg.value.range].label, {
+		fontSize: 11,
+		textColor: K.muted
+	})), widgetNode("Grid", {
+		columns: 3,
+		gapX: 12,
+		gapY: 8,
+		fillWidth: true
+	}, d.metrics.slice(0, 3).map((m) => widgetNode("Column", {
+		gap: 1,
+		minWidth: 0
+	}, notchText(m.value, {
+		fontSize: 17,
+		fontWeight: 650,
+		fontFeatures: "tnum"
+	}), notchText(m.label, {
+		fontSize: 11,
+		textColor: K.muted
+	})))), d.values && d.values.length > 1 ? widgetNode("Chart", {
+		type: d.chart,
+		height: 56,
+		fillWidth: true,
+		axes: false,
+		grid: false,
+		hover: false,
+		appear: false,
+		series: [{
+			name: d.metrics[0].label,
+			color: K.accent,
+			points: d.values.map((y, x) => ({
+				x,
+				y: y || 0
+			}))
+		}]
+	}) : null);
+}
+function notchTree(d) {
+	const live = Number.isFinite(d.live) ? d.live : null;
+	return {
+		compact: {
+			leading: notchMark(16),
+			trailing: live === null ? null : notchText(count(live), {
+				fontWeight: 650,
+				fontFeatures: "tnum",
+				textColor: live > 0 ? K.up : "text"
+			})
+		},
+		minimal: notchMark(15),
+		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live) : void 0
+	};
+}
+function trayTree() {
+	const live = liveTotal.value;
+	const failed = configured() && Boolean(listErr.value) && sites.value.length === 0;
+	const ready = configured() && sites.value.length > 0;
+	const title = ready ? String(live) : "";
+	const tooltip = ready ? fill(tr(live === 1 ? "{n} visitor online" : "{n} visitors online"), { n: live }) : "Umami";
+	return {
+		icon: `data:image/svg+xml,${encodeURIComponent(BRAND)}`,
+		iconTemplate: true,
+		title,
+		tooltip,
+		error: failed ? listErr.value : "",
+		menu: [{
+			label: tr("Open Umami"),
+			onClick: () => $metrix.togglePanel()
+		}, {
+			label: tr("Refresh"),
+			onClick: launchRefresh
+		}]
+	};
+}
+// src/index.ts
+async function scheduled(env) {
+	initEndpoints(env);
+	ensureActiveTimer();
+	if (!env.reason || env.reason === "initial") await refresh();
+	else launchRefresh();
+}
+function render(env) {
+	initEndpoints(env);
+	const data = widgetData();
+	return {
+		tray: trayTree(),
+		panel: panelTree(),
+		notch: notchTree(data),
+		widget: {
+			small: widgetSummary("small", data),
+			medium: widgetSummary("medium", data),
+			large: widgetSummary("large", data)
+		}
+	};
+}
+async function event(name, payload) {
+	if (name === "lifecycle" && payload?.type === "start") {
+		await initLocale();
+		return;
+	}
+	if (name === "system" && payload?.type === "notification.click" && payload.tag === "live-visitors") {
+		back();
+		await $metrix.panel?.open().catch(() => {});
+		return;
+	}
+	if (name === "lifecycle" && payload?.type === "expand" && configured() && stale() && loading.value === 0) launchRefresh();
+}
+var src_default = {
+	scheduled,
+	render,
+	event
+};
+export { src_default as default, event, render, scheduled };
+
+]]></script>
+</bar>

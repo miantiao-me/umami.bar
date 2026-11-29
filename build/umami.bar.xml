@@ -1,0 +1,74 @@
+<bar protocol-version="0" min-app-version="0.3.0"
+     widget="true"
+     notch="true"
+     category="analytics"
+     version="1.3.0"
+     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%20428%20389.11%22%3E%3Cg%20data-name%3D%22Layer%202%22%3E%3Cg%20data-name%3D%22Layer%204%22%3E%3Ccircle%20cx%3D%22214.15%22%20cy%3D%22181%22%20r%3D%22171%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2220%22%3E%3C%2Fcircle%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M413%20134.11H15.29a15%2015%200%200%200-15%2015v15.3C.12%20168%200%20171.52%200%20175.11c0%20118.19%2095.81%20214%20214%20214%20116.4%200%20211.1-92.94%20213.93-208.67%200-.44.07-.88.07-1.33v-30a15%2015%200%200%200-15-15%22%3E%3C%2Fpath%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+     description="Monitor website traffic with Umami Analytics."
+     license="Apache-2.0"
+     homepage="https://github.com/miantiao-me/umami.bar"
+     id="umami"
+     title="Umami"
+     refresh="5m"
+     material="solid">
+
+  <locale lang="zh-Hans" description="使用 Umami Analytics 监控网站流量。" />
+  <locale lang="zh-Hant" description="使用 Umami Analytics 監控網站流量。" />
+  <locale lang="ja" description="Umami Analytics でウェブサイトのトラフィックを監視します。" />
+  <locale lang="ko" description="Umami Analytics로 웹사이트 트래픽을 모니터링합니다." />
+
+  <permissions>
+    <network origin="{{ inputs.baseURL }}" />
+    <network origin="https://api.umami.is" />
+    <network origin="https://umami.is" />
+    <network origin="https://esm.sh" />
+  </permissions>
+
+  <inputs>
+    <input name="baseURL"
+           type="string"
+           label="API Endpoint"
+           default="https://api.umami.is"
+           required="true"
+           help="Umami Cloud: `https://api.umami.is`. Self-hosted: your instance origin, e.g. `https://umami.example.com`.">
+      <locale lang="zh-Hans" label="API 端点" help="Umami Cloud：`https://api.umami.is`。自托管：实例的源地址，例如 `https://umami.example.com`。" />
+      <locale lang="zh-Hant" label="API 端點" help="Umami Cloud：`https://api.umami.is`。自行架設：執行個體的來源網址，例如 `https://umami.example.com`。" />
+      <locale lang="ja" label="API エンドポイント" help="Umami Cloud：`https://api.umami.is`。セルフホスト：インスタンスのオリジン（例：`https://umami.example.com`）。" />
+      <locale lang="ko" label="API 엔드포인트" help="Umami Cloud: `https://api.umami.is`. 자체 호스팅: 인스턴스의 오리진(예: `https://umami.example.com`)." />
+    </input>
+    <input name="apiKey"
+           type="secret"
+           label="API Key"
+           help="Takes priority over username and password. For Umami Cloud, create one in Account → API keys at cloud.umami.is.">
+      <locale lang="zh-Hans" label="API 密钥" help="优先于用户名和密码。使用 Umami Cloud 时，请在 cloud.umami.is 的 Account → API keys 中创建密钥。" />
+      <locale lang="zh-Hant" label="API 金鑰" help="優先於使用者名稱和密碼。使用 Umami Cloud 時，請在 cloud.umami.is 的 Account → API keys 中建立金鑰。" />
+      <locale lang="ja" label="API キー" help="ユーザー名とパスワードより優先されます。Umami Cloud では、cloud.umami.is の Account → API keys でキーを作成してください。" />
+      <locale lang="ko" label="API 키" help="사용자 이름과 비밀번호보다 우선합니다. Umami Cloud의 경우 cloud.umami.is의 Account → API keys에서 키를 만드세요." />
+    </input>
+    <input name="username" type="string" label="Username"
+           help="Self-hosted Umami v2 only. Required when no API key is set.">
+      <locale lang="zh-Hans" label="用户名" help="仅适用于自托管的 Umami v2。未设置 API 密钥时必填。" />
+      <locale lang="zh-Hant" label="使用者名稱" help="僅適用於自行架設的 Umami v2。未設定 API 金鑰時必填。" />
+      <locale lang="ja" label="ユーザー名" help="セルフホストの Umami v2 専用です。API キーを設定していない場合は必須です。" />
+      <locale lang="ko" label="사용자 이름" help="자체 호스팅 Umami v2 전용입니다. API 키를 설정하지 않은 경우 필수입니다." />
+    </input>
+    <input name="password" type="secret" label="Password"
+           help="Self-hosted Umami v2 account password.">
+      <locale lang="zh-Hans" label="密码" help="自托管 Umami v2 的账号密码。" />
+      <locale lang="zh-Hant" label="密碼" help="自行架設的 Umami v2 帳號密碼。" />
+      <locale lang="ja" label="パスワード" help="セルフホストの Umami v2 のアカウントパスワード。" />
+      <locale lang="ko" label="비밀번호" help="자체 호스팅 Umami v2의 계정 비밀번호입니다." />
+    </input>
+  </inputs>
+
+  <docs><![CDATA[Requires authentication with your Umami instance. For Umami Cloud, generate an API key from Account → API keys at cloud.umami.is. For self-hosted Umami 2, set API endpoint to your instance origin and provide either an API key or your username and password.]]>
+    <locale lang="zh-Hans"><![CDATA[需要通过你的 Umami 实例进行身份验证。使用 Umami Cloud 时，请在 cloud.umami.is 的 Account → API keys 生成 API 密钥。自托管 Umami 2 实例请将“API 端点”设为实例源地址，并填写“API 密钥”或你的“用户名”和“密码”。]]></locale>
+    <locale lang="zh-Hant"><![CDATA[需要透過你的 Umami 執行個體進行身分驗證。使用 Umami Cloud 時，請在 cloud.umami.is 的 Account → API keys 產生 API 金鑰。自行架設的 Umami 2 執行個體請將「API 端點」設為執行個體來源網址，並提供「API 金鑰」或你的「使用者名稱」與「密碼」。]]></locale>
+    <locale lang="ja"><![CDATA[Umami インスタンスでの認証が必要です。Umami Cloud では、cloud.umami.is の Account → API keys で API キーを生成してください。セルフホストの Umami 2 では、「API エンドポイント」にインスタンスのオリジンを設定し、「API キー」または「ユーザー名」と「パスワード」を入力してください。]]></locale>
+    <locale lang="ko"><![CDATA[Umami 인스턴스 인증이 필요합니다. Umami Cloud의 경우 cloud.umami.is의 Account → API keys에서 API 키를 생성하세요. 자체 호스팅 Umami 2는 "API 엔드포인트"에 인스턴스 오리진을 입력하고 "API 키" 또는 "사용자 이름"과 "비밀번호"를 제공하세요.]]></locale>
+  </docs>
+
+  <script apis="app localStorage shell notification"><![CDATA[
+__WORKER__
+]]></script>
+</bar>
