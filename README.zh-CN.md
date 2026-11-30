@@ -35,19 +35,8 @@
 ## 隐私与权限
 
 - **凭据仅存本地**：API 密钥与账号密码安全保存在系统钥匙串中，仅发送给已配置的 Umami 端点，不会在界面或错误文案中泄露。
-- **网络范围**：仅连接你配置的 `API 端点`、`https://api.umami.is`、`https://umami.is` 与 `https://esm.sh`（供 Metrix.Bar 缓存运行时依赖）。
-- **通知与浏览器打开**：仅在你主动开启阈值提醒时发送本地静默通知；点击 **在 Umami 中打开** 时通过系统浏览器打开对应站点页面。
-
-## 开发
-
-```sh
-pnpm install
-pnpm check
-pnpm test
-pnpm build
-```
-
-构建产物输出至 `dist/umami.bar`。
+- **网络范围**：仅连接你配置的 **API 端点**（Umami Cloud 为 `https://api.umami.is` / `https://umami.is`）。
+- **通知与外部链接**：仅在你主动开启阈值提醒时发送本地静默通知；点击 **在 Umami 中打开** 时通过系统浏览器打开对应站点页面。
 
 ## 许可证
 
