@@ -1,5 +1,15 @@
 # Umami Dashboard Design
 
+Use the Linear Precision layout in a 380 DIP solid flyout. The 50 DIP toolbar pairs the product mark with four keyboard-accessible period segments and 30 DIP actions. A 16 DIP inset frames the primary count, comparison and live status. Plot the actual hourly or daily buckets against a time axis and dashed grid. Reserve the chart and headline slots during loading.
+
+Use [Umami’s primary chart blue](https://github.com/umami-software/umami/blob/master/src/lib/constants.ts) for the chart and product mark (light `#2680eb`, dark `#5ca7ff`). Keep the canvas neutral, with a one-pixel divider and 6 DIP corners on interactive rows. Re-evaluate colors when the system appearance changes.
+
+Show website names, live counts, area trends, visitors and changes in aligned 38 DIP rows. Keep the selected website by ID when sorting. Enter or the footer opens its details. Suppress incomplete totals and preserve successful sites, their details and the retry action.
+
+Use the product accent for keyboard focus, input carets, selections and enabled switches. A 34 × 20 DIP switch moves its 14 DIP thumb between two fixed positions. Settings use 26 DIP segments and 30 DIP fields and actions. Keep native keyboard handling, accessible names and error associations. Hover, press and disabled states preserve control geometry. Use a checked option in the website order popup and mirror it in Settings.
+
+Square widgets stack the headline, trend and live count. Wide widgets place the trend beside the headline. Windows uses the wide layout for small cards and the square layout for medium cards. Large cards add metric comparisons and up to three ranked rows. Keep the original time buckets across all families.
+
 Umami monitors website traffic and live visitors from [Umami Cloud](https://cloud.umami.is/) or a self-hosted [Umami](https://umami.is/) v2 instance directly in Metrix.Bar.
 
 ## Capabilities

@@ -11,6 +11,7 @@
      title="Umami"
      refresh="1m"
      pause-on-battery="true"
+     open-mode="flyout" window-style="standard"
      material="solid">
 
   <locale lang="zh-Hans" description="使用 Umami Analytics 监控网站流量。" />
@@ -69,7 +70,7 @@
     <locale lang="ko"><![CDATA[Umami 인스턴스 인증이 필요합니다. Umami Cloud의 경우 cloud.umami.is의 Account → API keys에서 API 키를 생성하세요. 자체 호스팅 Umami 2는 "API 엔드포인트"에 인스턴스 오리진을 입력하고 "API 키" 또는 "사용자 이름"과 "비밀번호"를 제공하세요.]]></locale>
   </docs>
 
-  <script apis="app localStorage shell notification"><![CDATA[
+  <script apis="app match-media localStorage shell notification"><![CDATA[
 __WORKER__
 ]]></script>
 </bar>

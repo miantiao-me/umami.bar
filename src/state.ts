@@ -25,7 +25,7 @@ export interface SiteRecord {
   prev: SiteStats;
   views: number[];
   visitors: number[];
-  active: number;
+  active: number | null;
   loaded: boolean;
   statsAvailable: boolean;
   seriesAvailable: boolean;
@@ -616,7 +616,12 @@ export function dashboardURL(id: string): string {
   return `${siteBase.replace(/\/+$/, "")}/websites/${encodeURIComponent(id)}`;
 }
 
-function emptySite(w: { id: string; name: string; domain?: string; active?: number }): SiteRecord {
+function emptySite(w: {
+  id: string;
+  name: string;
+  domain?: string;
+  active?: number | null;
+}): SiteRecord {
   return {
     id: w.id,
     name: w.name,
@@ -625,7 +630,7 @@ function emptySite(w: { id: string; name: string; domain?: string; active?: numb
     prev: {},
     views: [],
     visitors: [],
-    active: w.active || 0,
+    active: w.active ?? null,
     loaded: false,
     statsAvailable: false,
     seriesAvailable: false,
@@ -710,25 +715,26 @@ export const visible = computed<SiteRecord[]>(() =>
   ordered.value.filter((s) => !cfg.value.hidden.includes(s.id)),
 );
 
-export const totals = computed<[SiteStats, SiteStats, number[], number, boolean]>(() => {
+export const totals = computed<[SiteStats, SiteStats, number[], boolean]>(() => {
   const cur: SiteStats = { pageviews: 0, visitors: 0, visits: 0 };
   const prev: SiteStats = { pageviews: 0, visitors: 0, visits: 0 };
   let visitors: number[] | null = null;
-  let active = 0;
   let loaded = true;
+  let complete = true;
   for (const s of visible.value) {
     if (!s.loaded) loaded = false;
     for (const k of ["pageviews", "visitors", "visits"] as const) {
       cur[k] = (cur[k] ?? 0) + (s.cur[k] ?? 0);
       prev[k] = (prev[k] ?? 0) + (s.prev[k] ?? 0);
     }
-    active += s.active;
+    if (!s.seriesAvailable) complete = false;
+    if (!complete) continue;
     if (visitors === null) visitors = Array.from({ length: s.visitors.length }, () => 0);
     for (let i = 0; i < Math.min(visitors.length, s.visitors.length); i++) {
       visitors[i] += s.visitors[i];
     }
   }
-  return [cur, prev, visitors ?? [], active, loaded];
+  return [cur, prev, complete ? (visitors ?? []) : [], loaded];
 });
 
 const hourlyBySite = signal(new Map<string, number[]>());
@@ -756,7 +762,15 @@ async function hourlyVisitors(signal: AbortSignal): Promise<Map<string, number[]
   return result;
 }
 
-export const liveTotal = computed<number>(() => visible.value.reduce((n, s) => n + s.active, 0));
+export const liveTotal = computed(() => {
+  if (!visible.value.length) return null;
+  let total = 0;
+  for (const site of visible.value) {
+    if (site.active === null) return null;
+    total += site.active;
+  }
+  return total;
+});
 
 function alertBatch(g: number, revision: number, list: readonly SiteRecord[]): AlertBatch {
   return {
@@ -974,7 +988,7 @@ async function loadSite(
     s.views = bucketize(series.value[0], bks, sp.hours);
     s.visitors = bucketize(series.value[1], bks, sp.hours);
   }
-  if (active.status === "fulfilled") s.active = active.value;
+  s.active = active.status === "fulfilled" ? active.value : null;
   s.loaded = true;
   sites.value = next;
   $metrix.invalidate();
@@ -997,7 +1011,7 @@ export async function refreshActive(): Promise<void> {
     );
     if (g !== gen) return;
     current.forEach((s, i) => {
-      if (counts[i] !== null) s.active = counts[i];
+      s.active = counts[i];
     });
     sites.value = sites.value.slice();
     evaluateAlert(

@@ -4,6 +4,8 @@ export type Locale = "en" | "zh-Hans" | "zh-Hant" | "ja" | "ko";
 
 const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
   "zh-Hans": {
+    "Some websites are unavailable": "部分网站未返回数据",
+    "View details": "查看详情",
     "Above {threshold} across {n} visible websites.": "{n} 个可见网站合计超过 {threshold}。",
     "Add a website in Umami, and it shows up here.": "在 Umami 中添加网站后会显示在这里。",
     "Bounce rate": "跳出率",
@@ -105,6 +107,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} websites": "{n} 个网站",
   },
   "zh-Hant": {
+    "Some websites are unavailable": "部分網站未傳回資料",
+    "View details": "查看詳情",
     "Above {threshold} across {n} visible websites.": "{n} 個可見網站合計超過 {threshold}。",
     "Add a website in Umami, and it shows up here.": "在 Umami 中新增網站後會顯示在這裡。",
     "Bounce rate": "跳出率",
@@ -206,6 +210,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} websites": "{n} 個網站",
   },
   ja: {
+    "Some websites are unavailable": "一部のサイトのデータがありません",
+    "View details": "詳細を表示",
     "Above {threshold} across {n} visible websites.":
       "表示中の {n} 件のウェブサイトの合計が {threshold} を超えました。",
     "Add a website in Umami, and it shows up here.":
@@ -311,6 +317,8 @@ const STRINGS: Record<Exclude<Locale, "en">, Record<string, string>> = {
     "{n} websites": "{n} 件のウェブサイト",
   },
   ko: {
+    "Some websites are unavailable": "일부 사이트의 데이터가 없습니다",
+    "View details": "상세 보기",
     "Above {threshold} across {n} visible websites.":
       "표시된 웹사이트 {n}개의 합계가 {threshold}을(를) 넘었습니다.",
     "Add a website in Umami, and it shows up here.":

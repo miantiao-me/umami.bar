@@ -1,8 +1,15 @@
+import { count, percent } from "../src/format.ts";
 import assert from "node:assert/strict";
 import { afterAll, beforeEach, test, vi } from "vite-plus/test";
 import type { TreeNode } from "../src/bridge.ts";
 import { event, render, scheduled } from "../src/index.ts";
 import { notifyDraft, notifyError, patchCfg } from "../src/state.ts";
+
+const media = vi.hoisted(() => {
+  const query = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", () => query);
+  return query;
+});
 
 function collectText(node: TreeNode | string | null | undefined): string {
   if (!node) return "";
@@ -278,6 +285,49 @@ test("loads multi-site overview, detail breakdowns, range cache, and Iconify pan
   assert.match(listText, /450/);
   assert.match(listText, /14 online/);
 
+  const firstRow = findNode(view.panel, (n) => n.type === "Row" && n.props.label === "Blog");
+  assert.match(collectText(firstRow), /300/);
+  assert.match(collectText(firstRow), /20%/);
+  const colors = new Set<string>();
+  for (const dark of [true, false]) {
+    media.matches = dark;
+    media.dispatchEvent(new Event("change"));
+    await Promise.resolve();
+    const themed = render(env);
+    const chart = findNode(themed.panel, (n) => n.type === "Chart");
+    assert.equal(themed.panel.props.theme, dark ? "vantablack" : "white");
+    assert.ok(chart);
+    const accent = (chart.props.series as { color: string }[]).at(-1)!.color;
+    colors.add(accent);
+    assert.match(accent ?? "", /^#[0-9a-f]{6}$/i);
+    const mark = findNode(themed.panel, (n) => n.type === "Icon" && !!n.props.svg);
+    assert.equal(mark?.props.textColor, accent);
+    for (const widget of Object.values(themed.widget)) {
+      const trend = findNode(widget, (n) => n.type === "Chart");
+      assert.ok(trend);
+      assert.equal(trend.props.type, "area");
+      const series = (trend.props.series as { points: number[]; color: string }[])[0];
+      assert.equal(series.points.length, 24);
+      if (series.points.some((value) => value > 0)) assert.equal(series.color, accent);
+    }
+  }
+  assert.equal(colors.size, 2);
+  const overview = findNode(view.panel, (n) => n.type === "Chart");
+  assert.equal(overview?.props.xKind, "time");
+  assert.equal(overview?.props.hover, true);
+  assert.deepEqual(overview?.props.axes, { x: true, y: false });
+  const websiteList = findNode(
+    view.panel,
+    (n) => n.type === "List" && n.props.label === "Websites",
+  );
+  assert.ok(websiteList && typeof websiteList.props.onChange === "function");
+  (websiteList.props.onChange as (index: number) => void)(1);
+  await Promise.resolve();
+  const updated = render(env).panel;
+  assert.equal(findNode(updated, (n) => n.type === "List")?.props.value, 1);
+  assert.ok(findNode(updated, (n) => n.props.label === "View details"));
+  assert.match(collectText(updated), /docs\./i);
+
   // Panel actions use Iconify `ri:*` icons instead of inline SVG paths.
   assert.ok(findNode(view.panel, (n) => n.type === "Icon" && n.props.name === "ri:refresh-line"));
   assert.ok(
@@ -286,9 +336,9 @@ test("loads multi-site overview, detail breakdowns, range cache, and Iconify pan
   assert.ok(findNode(view.panel, (n) => n.type === "Icon" && n.props.name === "ri:arrow-up-line"));
 
   // Switch range to 7D without re-enumerating websites.
-  const seg = findNode(view.panel, (n) => n.type === "Segmented" && n.props.label === "Range");
+  const seg = findNode(view.panel, (n) => n.type === "SegmentedBase" && n.props.label === "Range");
   assert.ok(seg && typeof seg.props.onChange === "function");
-  (seg.props.onChange as (v: string) => void)("7D");
+  (seg.props.onChange as (v: number) => void)(1);
   await vi.waitFor(() => {
     const cur = render(env);
     const busy = findNode(cur.panel, (n) => n.type === "Icon" && n.props.keyframes != null);
@@ -488,7 +538,7 @@ test("supports hiding websites, custom ordering, and drag reorder preserving hid
   assert.ok(findNode(view.panel, (n) => n.type === "Icon" && n.props.name === "ri:draggable"));
   const betaSwitch = findNode(
     view.panel,
-    (n) => n.type === "Switch" && n.props.label === "Show Beta",
+    (n) => n.type === "SwitchBase" && n.props.label === "Show Beta",
   );
   assert.ok(betaSwitch && typeof betaSwitch.props.onChange === "function");
   (betaSwitch.props.onChange as (v: boolean) => void)(false);
@@ -520,6 +570,15 @@ test("supports hiding websites, custom ordering, and drag reorder preserving hid
   assert.equal(saved.customOrder, true);
   assert.deepEqual(saved.hidden, ["b"]);
   assert.deepEqual(saved.order, ["c", "b", "a"]);
+  const order = findNode(view.panel, (n) => n.key === "order");
+  assert.equal(order?.props.value, "custom");
+  (order.props.onChange as (value: string) => void)("visitors");
+  (view.panel.props.shortcuts as Record<string, () => void>)["CmdOrCtrl+,"]();
+  const mode = findNode(render(env).panel, (n) => n.key === "order-mode");
+  assert.equal(mode?.props.value, 0);
+  (mode.props.onChange as (index: number) => void)(1);
+  (view.panel.props.shortcuts as Record<string, () => void>).Escape();
+  assert.equal(findNode(render(env).panel, (n) => n.key === "order")?.props.value, "custom");
 });
 
 test("protects widget totals when site stats are missing and renders Notch states", async () => {
@@ -584,6 +643,7 @@ test("protects widget totals when site stats are missing and renders Notch state
     /Couldn't load statistics\. Open the dashboard to retry\./,
   );
   assert.doesNotMatch(collectText(view.widget.small), /200/);
+  assert.match(collectText(view.panel), /Try again/);
   assert.equal(view.notch.expanded, undefined);
   assert.equal(collectText(view.notch.compact.trailing), "10");
   assert.equal(view.notch.minimal.type, "Icon");
@@ -688,7 +748,7 @@ test("latches silent live-visitor notifications, ignores invalid samples, rearms
 
   const thresholdInput = findNode(
     view.panel,
-    (n) => n.type === "TextInput" && n.props.label === "Visitor threshold",
+    (n) => n.type === "TextInputBase" && n.props.label === "Visitor threshold",
   );
   assert.ok(thresholdInput && typeof thresholdInput.props.onSubmit === "function");
   (thresholdInput.props.onSubmit as (v: string) => void)("-5");
@@ -699,7 +759,7 @@ test("latches silent live-visitor notifications, ignores invalid samples, rearms
   const notifySwitch = findNode(
     view.panel,
     (n) =>
-      n.type === "Switch" && n.props.label === "Notify when live visitors exceed the threshold",
+      n.type === "SwitchBase" && n.props.label === "Notify when live visitors exceed the threshold",
   );
   assert.ok(notifySwitch && typeof notifySwitch.props.onChange === "function");
   (notifySwitch.props.onChange as (v: boolean) => void)(true);
@@ -731,6 +791,7 @@ test("latches silent live-visitor notifications, ignores invalid samples, rearms
   // Invalid live count or failed visible site must NOT rearm the latch.
   activeValues = ["missing", 0];
   await scheduled(env);
+  assert.equal(render(env).tray.title, "");
   activeValues = [50, 51];
   await scheduled(env);
   assert.equal(host.notices.length, 1);
@@ -758,7 +819,7 @@ test("latches silent live-visitor notifications, ignores invalid samples, rearms
   view = render(env);
   const docsSwitch = findNode(
     view.panel,
-    (n) => n.type === "Switch" && n.props.label === "Show Docs",
+    (n) => n.type === "SwitchBase" && n.props.label === "Show Docs",
   );
   assert.ok(docsSwitch && typeof docsSwitch.props.onChange === "function");
   (docsSwitch.props.onChange as (v: boolean) => void)(false);
@@ -871,4 +932,70 @@ test("keeps the tray on 24 hourly points when starting in the 7D range", async (
   const series = chart.props.series as { points: unknown[] }[];
   assert.equal(series[0].points.length, 24);
   assert.deepEqual(units.sort(), ["day", "hour"]);
+});
+
+test("opens dashboard inputs from the connection prompt", async () => {
+  setupHost();
+  const open = vi.fn(async () => {});
+  Object.assign($metrix, { caniuse: async () => true, settings: { open } });
+  vi.resetModules();
+  const { event, render } = await import("../src/index.ts");
+  await event("lifecycle", { type: "start" });
+  const panel = render({ inputs: {} }).panel;
+  const button = findNode(panel, (n) => n.props.label === "Open Settings");
+  assert.ok(button && typeof button.props.onClick === "function");
+  button.props.onClick();
+  assert.deepEqual(open.mock.calls, [[{ section: "inputs" }]]);
+});
+
+test("persists segment choices and links validation to the threshold field", async () => {
+  const host = setupHost({ apiKey: "fixture-key" });
+  Object.assign($metrix, { caniuse: async () => true });
+  vi.resetModules();
+  const { event, render } = await import("../src/index.ts");
+  await event("lifecycle", { type: "start" });
+  const env = { inputs: { baseURL: "https://analytics.example" } };
+  const shortcuts = render(env).panel.props.shortcuts as Record<string, () => void>;
+  shortcuts["CmdOrCtrl+,"]();
+  const control = (key: string) => {
+    const node = findNode(render(env).panel, (n) => n.key === key);
+    assert.ok(node, key);
+    return node.props;
+  };
+  const styles = ["count", "sparkline"];
+  for (const [index, style] of styles.entries()) {
+    (control("tray-style").onChange as (index: number) => void)(index);
+    await Promise.resolve();
+    assert.equal(control("tray-style").value, index);
+    const saved = JSON.parse(host.storage.get("umami.cfg") ?? "{}") as { trayStyle: string };
+    assert.equal(saved.trayStyle, style);
+  }
+  (control("notify-enabled").onChange as (enabled: boolean) => void)(true);
+  await Promise.resolve();
+  assert.equal(control("notify-enabled").value, true);
+  assert.equal(control("notify-save").disabled, true);
+  (control("notify-threshold").onChange as (value: string) => void)("-1");
+  await Promise.resolve();
+  assert.equal(control("notify-save").disabled, false);
+  (control("notify-save").onClick as () => void)();
+  await Promise.resolve();
+  const invalid = control("notify-threshold");
+  assert.equal(invalid.invalid, true);
+  assert.ok(findNode(render(env).panel, (n) => n.key === invalid.errorMessage && !!n.key));
+  (invalid.onSubmit as (value: string) => void)("42");
+  await Promise.resolve();
+  assert.equal(control("notify-threshold").invalid, false);
+  assert.equal(control("notify-save").disabled, true);
+  shortcuts.Escape();
+  await Promise.resolve();
+  assert.ok(findNode(render(env).panel, (n) => n.key === "range"));
+});
+
+test("keeps extreme counts and changes readable in compact views", () => {
+  assert.equal(count(0), "0");
+  assert.equal(count(1_200_000_000_000), "1.2T");
+  assert.equal(percent(100_000), "10M%");
+  assert.equal(percent(0.00001), "<0.1%");
+  assert.equal(count(Infinity), "—");
+  assert.equal(percent(NaN), "—");
 });
