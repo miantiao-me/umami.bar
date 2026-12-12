@@ -1,7 +1,10 @@
+export type OpenMode = "flyout" | "dialog" | "window" | "fullscreen";
+
 export interface MetrixEnv {
   id?: string;
   title?: string;
   reason?: string;
+  openMode?: OpenMode;
   inputs?: Record<string, unknown>;
 }
 
@@ -21,6 +24,14 @@ declare global {
     readonly timeZone?: string;
     readonly panel?: {
       open(): Promise<unknown>;
+    };
+    readonly settings?: {
+      open(options?: {
+        section?: "inputs" | "privacy" | "presentation" | "inbox";
+      }): Promise<unknown>;
+    };
+    readonly notch?: {
+      setState(state: "expanded" | "collapsed", options?: { durationMs?: number }): Promise<string>;
     };
     secret(name: string): string | undefined;
     invalidate(): void;

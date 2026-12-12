@@ -18,7 +18,7 @@ Monitor website traffic, real-time online visitors, and top pages from [Umami Cl
 
 ## Install & Connect
 
-1. Requires **Metrix.Bar 0.3.0+**. Download [umami.bar](dist/umami.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
+1. Requires **Metrix.Bar 0.4.1+**. Download [umami.bar](dist/umami.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
 2. Open the dashboard settings in Metrix.Bar and enter:
    - **Umami Cloud**: Keep **API Endpoint** as `https://api.umami.is` and paste an **API Key** created in **Account → API keys** at `cloud.umami.is`.
    - **Self-hosted Umami v2**: Set **API Endpoint** to your instance URL (for example `https://umami.example.com`) and provide either an **API Key** or your **Username** and **Password**.

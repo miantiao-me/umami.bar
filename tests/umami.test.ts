@@ -839,3 +839,36 @@ test("translates dynamic error messages and range sparkline labels after locale 
   );
   assert.ok(summaryChart, "expected dynamically translated sparkline range label");
 });
+
+test("keeps the tray on 24 hourly points when starting in the 7D range", async () => {
+  setupHost({ apiKey: "test-api-key" });
+  const units: string[] = [];
+  vi.stubGlobal("fetch", async (input: string | URL) => {
+    const url = new URL(String(input));
+    if (url.pathname === "/api/websites")
+      return Response.json({ count: 1, data: [{ id: "a", name: "Blog", domain: "blog.example" }] });
+    if (url.pathname.endsWith("/active")) return Response.json({ visitors: 1 });
+    if (url.pathname.endsWith("/stats"))
+      return Response.json({
+        visitors: { value: 100 },
+        pageviews: { value: 200 },
+        visits: { value: 120 },
+      });
+    units.push(url.searchParams.get("unit") ?? "");
+    return Response.json({ pageviews: [], sessions: [] });
+  });
+  const env = { inputs: { baseURL: "https://umami.example.com" } };
+  vi.resetModules();
+  const { event, render, scheduled } = await import("../src/index.ts");
+  const state = await import("../src/state.ts");
+  state.patchCfg({ range: 1 });
+  Object.assign($metrix, { caniuse: async () => true });
+  await event("lifecycle", { type: "start" });
+  await scheduled(env);
+  const view = render(env);
+  const chart = findNode(view.tray.content, (n) => n.type === "Chart");
+  assert.ok(chart);
+  const series = chart.props.series as { points: unknown[] }[];
+  assert.equal(series[0].points.length, 24);
+  assert.deepEqual(units.sort(), ["day", "hour"]);
+});

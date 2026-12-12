@@ -14,12 +14,19 @@ import {
 import { fill, tr } from "./i18n.ts";
 import { BRAND, ICON } from "./icons.ts";
 import {
+  activeSpike,
   back,
   buckets,
+  canNotchActivity,
+  canNotchSetState,
+  canOpenSettings,
+  canTrayContent,
+  canTrayContentIcon,
   cfg,
   configured,
   currentGen,
   dashboardURL,
+  isWideWindow,
   launchRefresh,
   listErr,
   liveTotal,
@@ -27,6 +34,7 @@ import {
   moveRows,
   notifyDraft,
   notifyError,
+  openHostSettings,
   openSite,
   openSiteData,
   ordered,
@@ -38,6 +46,7 @@ import {
   setOrder,
   setRange,
   sites,
+  sparkline24h,
   toggleHidden,
   totals,
   visible,
@@ -521,6 +530,9 @@ function Problem(props: ProblemProps) {
       "Row",
       { gap: 8, margin: [10, 0, 0, 0] },
       listErr.value ? C("Button", { key: "retry", onClick: launchRefresh }, tr("Try again")) : null,
+      listErr.value && canOpenSettings.value
+        ? C("Button", { key: "host-settings", onClick: openHostSettings }, tr("Open Settings"))
+        : null,
       C("Button", { key: "open-settings", onClick: showSettings }, tr("Settings")),
     ),
   );
@@ -556,45 +568,55 @@ function ListBody() {
           detail: tr("Choose the websites to show in Settings."),
         });
   }
-  return [
-    listErr.value
-      ? C(
-          "Column",
-          { padding: [8, GUT], gap: 4 },
-          TX(listErr.value, { fontSize: 12, textColor: K.muted }),
-          C("Button", { onClick: launchRefresh }, tr("Try again")),
-        )
-      : null,
-    C(Summary),
-    C(
-      "Row",
-      {
-        padding: [8, GUT, 2, GUT],
-        gap: 2,
-        alignItems: "center",
-        fontSize: 11,
-        fontWeight: 500,
-        textColor: K.faint,
-      },
-      TX(tr("Websites")),
-      C(OrderMenu),
-      C("Spacer"),
-      TX(tr("Visitors")),
-    ),
-    C(
-      "List",
-      {
-        key: "sites",
-        grow: 1,
-        minHeight: 0,
-        fillWidth: true,
-        padding: [0, 6, 6, 6],
-        label: tr("Websites"),
-        onReorder: (rows: number[], to: number) => reorderVisible(vis, rows, to),
-      },
-      vis.map((s) => C(SiteRow, { s, key: s.id })),
-    ),
-  ];
+  const errBanner = listErr.value
+    ? C(
+        "Column",
+        { padding: [8, GUT], gap: 4 },
+        TX(listErr.value, { fontSize: 12, textColor: K.muted }),
+        C("Button", { onClick: launchRefresh }, tr("Try again")),
+      )
+    : null;
+  const listHeader = C(
+    "Row",
+    {
+      padding: [8, GUT, 2, GUT],
+      gap: 2,
+      alignItems: "center",
+      fontSize: 11,
+      fontWeight: 500,
+      textColor: K.faint,
+    },
+    TX(tr("Websites")),
+    C(OrderMenu),
+    C("Spacer"),
+    TX(tr("Visitors")),
+  );
+  const listEl = C(
+    "List",
+    {
+      key: "sites",
+      grow: 1,
+      minHeight: 0,
+      fillWidth: true,
+      padding: [0, 6, 6, 6],
+      label: tr("Websites"),
+      onReorder: (rows: number[], to: number) => reorderVisible(vis, rows, to),
+    },
+    vis.map((s) => C(SiteRow, { s, key: s.id })),
+  );
+  if (isWideWindow.value) {
+    return [
+      errBanner,
+      C(
+        "Row",
+        { grow: 1, minHeight: 0, fillWidth: true, gap: 0 },
+        C("Column", { width: 320, shrink: 0, minHeight: 0 }, C(Summary)),
+        C("Divider", { orientation: "vertical" }),
+        C("Column", { grow: 1, minWidth: 0, minHeight: 0 }, listHeader, listEl),
+      ),
+    ];
+  }
+  return [errBanner, C(Summary), listHeader, listEl];
 }
 
 function ListPage() {
@@ -874,19 +896,49 @@ function SitePage() {
           : null,
       ),
       C(AlertRow, { err: s.err }),
-      !s.loaded || s.statsAvailable ? metricsGrid(s) : null,
-      s.seriesAvailable ? C(DetailChart, { s }) : null,
-      C(AlertRow, { err: s.detailErr }),
-      ...BREAKDOWNS.map((b) =>
-        C(Breakdown, {
-          k: b.k,
-          title: tr(b.title),
-          unit: tr(b.unit),
-          kind: b.kind,
-          rows: s[b.k],
-          loading: s.detailGen === g && s[b.k] === null && !s.detailErr,
-        }),
-      ),
+      ...(isWideWindow.value
+        ? [
+            C(
+              "Row",
+              { gap: 20, alignItems: "start", fillWidth: true },
+              C(
+                "Column",
+                { grow: 1, minWidth: 0, gap: 18 },
+                !s.loaded || s.statsAvailable ? metricsGrid(s) : null,
+                s.seriesAvailable ? C(DetailChart, { s }) : null,
+              ),
+              C(
+                "Column",
+                { width: 280, shrink: 0, gap: 18 },
+                C(AlertRow, { err: s.detailErr }),
+                ...BREAKDOWNS.map((b) =>
+                  C(Breakdown, {
+                    k: b.k,
+                    title: tr(b.title),
+                    unit: tr(b.unit),
+                    kind: b.kind,
+                    rows: s[b.k],
+                    loading: s.detailGen === g && s[b.k] === null && !s.detailErr,
+                  }),
+                ),
+              ),
+            ),
+          ]
+        : [
+            !s.loaded || s.statsAvailable ? metricsGrid(s) : null,
+            s.seriesAvailable ? C(DetailChart, { s }) : null,
+            C(AlertRow, { err: s.detailErr }),
+            ...BREAKDOWNS.map((b) =>
+              C(Breakdown, {
+                k: b.k,
+                title: tr(b.title),
+                unit: tr(b.unit),
+                kind: b.kind,
+                rows: s[b.k],
+                loading: s.detailGen === g && s[b.k] === null && !s.detailErr,
+              }),
+            ),
+          ]),
     ),
   ];
 }
@@ -960,8 +1012,39 @@ function SettingsPage() {
                   ),
                   { fontSize: 12, textColor: K.muted, lineHeight: 1.4 },
                 ),
+                canOpenSettings.value
+                  ? C(
+                      "Row",
+                      { margin: [8, 0, 0, 0] },
+                      C(
+                        "Button",
+                        {
+                          key: "open-host-settings",
+                          variant: "primary",
+                          onClick: openHostSettings,
+                        },
+                        TX(tr("Open Settings")),
+                      ),
+                    )
+                  : null,
               ],
         ),
+        canTrayContent.value
+          ? section(tr("Menu Bar"), [
+              C("Segmented", {
+                key: "tray-style",
+                items: [
+                  { label: tr("Count only"), value: "count" },
+                  { label: tr("Count + 24h sparkline"), value: "sparkline" },
+                ],
+                value: cfg.value.trayStyle,
+                label: tr("Menu bar style"),
+                alignSelf: "start",
+                onChange: (v: string) =>
+                  patchCfg({ trayStyle: v === "count" ? "count" : "sparkline" }),
+              }),
+            ])
+          : null,
         section(tr("Notifications"), [
           C(
             "Row",
@@ -975,6 +1058,34 @@ function SettingsPage() {
               onChange: (value: boolean) => patchCfg({ notifyEnabled: value }),
             }),
           ),
+          canNotchActivity.value
+            ? C(
+                "Row",
+                { gap: 8, alignItems: "center" },
+                TX(tr("Notch spike alert"), { grow: 1, shrink: 1, minWidth: 0 }),
+                C("Switch", {
+                  key: "notch-spike-enabled",
+                  label: tr("Show a Notch activity pill when live visitors exceed the threshold"),
+                  shrink: 0,
+                  value: cfg.value.notchSpikeAlert,
+                  onChange: (value: boolean) => patchCfg({ notchSpikeAlert: value }),
+                }),
+              )
+            : null,
+          canNotchActivity.value && cfg.value.notchSpikeAlert && canNotchSetState.value
+            ? C(
+                "Row",
+                { gap: 8, alignItems: "center" },
+                TX(tr("Auto-expand Notch on spike"), { grow: 1, shrink: 1, minWidth: 0 }),
+                C("Switch", {
+                  key: "notch-spike-expand",
+                  label: tr("Auto-expand Notch on spike"),
+                  shrink: 0,
+                  value: cfg.value.notchSpikeExpand,
+                  onChange: (value: boolean) => patchCfg({ notchSpikeExpand: value }),
+                }),
+              )
+            : null,
           TX(tr("Visitor threshold"), { fontSize: 12, textColor: K.muted }),
           C(
             "Row",
@@ -1096,7 +1207,7 @@ export function panelTree(): TreeNode {
     props: {
       fontSize: 13,
       textColor: K.text,
-      preferredWidth: PANEL_W,
+      preferredWidth: isWideWindow.value ? 760 : PANEL_W,
       fill: true,
       minWidth: 0,
       minHeight: 0,
@@ -1403,9 +1514,37 @@ function notchExpanded(d: WidgetData, live: number | null): TreeNode {
       notchText(d.message, { textColor: K.muted, textAlign: "center", singleLine: false }),
     );
   }
+  const spike =
+    activeSpike.value && activeSpike.value.expiresAt > Date.now() ? activeSpike.value : null;
   return widgetNode(
     "Column",
     { gap: 12, padding: [10, 14], fillWidth: true },
+    spike
+      ? widgetNode(
+          "Row",
+          {
+            gap: 8,
+            padding: [6, 10],
+            radius: 8,
+            background: K.hover,
+            alignItems: "center",
+            fillWidth: true,
+            cursor: "pointer",
+            onClick: () => {
+              openSite(spike.siteId);
+              void $metrix.panel?.open().catch(() => {});
+            },
+          },
+          notchText(tr("Traffic spike"), { fontSize: 11, fontWeight: 600, textColor: K.up }),
+          notchText(spike.siteName, { fontSize: 12, fontWeight: 600, grow: 1, minWidth: 0 }),
+          spike.topPage
+            ? notchText(`${tr("Top page")}: ${pathLabel("path", spike.topPage)}`, {
+                fontSize: 11,
+                textColor: K.muted,
+              })
+            : null,
+        )
+      : null,
     widgetNode(
       "Row",
       { gap: 8, alignItems: "center", fillWidth: true },
@@ -1455,6 +1594,10 @@ function notchExpanded(d: WidgetData, live: number | null): TreeNode {
 
 export function notchTree(d: WidgetData) {
   const live = Number.isFinite(d.live) ? d.live : null;
+  const spike =
+    canNotchActivity.value && activeSpike.value && activeSpike.value.expiresAt > Date.now()
+      ? activeSpike.value
+      : null;
   return {
     compact: {
       leading: notchMark(16),
@@ -1469,6 +1612,50 @@ export function notchTree(d: WidgetData) {
     },
     minimal: notchMark(15),
     expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live) : undefined,
+    ...(spike ? { activity: { id: spike.id, expiresAt: spike.expiresAt } } : {}),
+  };
+}
+
+function trayContentNode(live: number): TreeNode | undefined {
+  if (!canTrayContent.value || cfg.value.trayStyle !== "sparkline") return undefined;
+  const series = sparkline24h.value;
+  const label = count(live);
+  const showIcon = canTrayContentIcon.value;
+  const showChart = series.length >= 2;
+  const textW = Math.max(16, label.length * 8 + 4);
+  const width = Math.min(240, Math.max(24, (showIcon ? 18 : 0) + textW + (showChart ? 42 : 0) + 6));
+  const children: TreeNode[] = [];
+  if (showIcon) {
+    children.push({
+      type: "Icon",
+      props: { svg: BRAND, fontSize: 13, width: 13, height: 13 },
+      children: [],
+    });
+  }
+  children.push({
+    type: "Text",
+    props: { text: label, fontSize: 12, fontWeight: 600 },
+    children: [],
+  });
+  if (showChart) {
+    children.push({
+      type: "Chart",
+      props: {
+        type: "area",
+        width: 38,
+        height: 16,
+        strokeWidth: 1.5,
+        series: [
+          { name: "24h", points: series.map((y, x) => ({ x, y: Number.isFinite(y) ? y : 0 })) },
+        ],
+      },
+      children: [],
+    });
+  }
+  return {
+    type: "Row",
+    props: { width, height: 22, gap: 4, alignItems: "center" },
+    children,
   };
 }
 
@@ -1481,10 +1668,12 @@ export function trayTree() {
   const tooltip = ready
     ? fill(tr(live === 1 ? "{n} visitor online" : "{n} visitors online"), { n: live })
     : "Umami";
+  const content = ready ? trayContentNode(live) : undefined;
   return {
     icon: `data:image/svg+xml,${encodeURIComponent(BRAND)}`,
     iconTemplate: true,
     title,
+    ...(content ? { content } : {}),
     tooltip,
     error: failed ? listErr.value : "",
     menu: [

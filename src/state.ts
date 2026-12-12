@@ -10,7 +10,7 @@ import {
   type StatKey,
 } from "./format.ts";
 import { fill, tr } from "./i18n.ts";
-import type { MetrixEnv } from "./metrix.d.ts";
+import type { MetrixEnv, OpenMode } from "./metrix.d.ts";
 
 export interface MetricRow {
   x: string;
@@ -45,6 +45,19 @@ export interface StoredConfig {
   customOrder: boolean;
   notifyEnabled: boolean;
   notifyThreshold: number;
+  trayStyle: "count" | "sparkline";
+  notchSpikeAlert: boolean;
+  notchSpikeExpand: boolean;
+}
+
+export interface TrafficSpike {
+  id: string;
+  siteId: string;
+  siteName: string;
+  active: number;
+  total: number;
+  topPage: string | null;
+  expiresAt: number;
 }
 
 export type PageName = "sites" | "site" | "settings";
@@ -99,6 +112,9 @@ function loadConfig(): StoredConfig {
     customOrder: false,
     notifyEnabled: false,
     notifyThreshold: 100,
+    trayStyle: "sparkline",
+    notchSpikeAlert: true,
+    notchSpikeExpand: false,
   };
   try {
     const parsed = JSON.parse(localStorage.getItem("umami.cfg") || "{}") as Partial<StoredConfig>;
@@ -114,6 +130,9 @@ function loadConfig(): StoredConfig {
   if (!Number.isSafeInteger(base.notifyThreshold) || base.notifyThreshold < 0) {
     base.notifyThreshold = 100;
   }
+  base.trayStyle = base.trayStyle === "count" ? "count" : "sparkline";
+  base.notchSpikeAlert = base.notchSpikeAlert !== false;
+  base.notchSpikeExpand = base.notchSpikeExpand === true;
   return base;
 }
 
@@ -129,10 +148,12 @@ function saveCfg(): void {
 
 let alertRevision = 0;
 let alertLatched = false;
+export const activeSpike = signal<TrafficSpike | null>(null);
 
 function resetAlert(): void {
   alertRevision++;
   alertLatched = false;
+  activeSpike.value = null;
 }
 
 const sameIDs = (a: readonly string[], b: readonly string[]): boolean =>
@@ -146,6 +167,7 @@ export function patchCfg(patch: Partial<StoredConfig>): void {
   const next: StoredConfig = { ...old, ...patch };
   if (
     old.notifyEnabled !== next.notifyEnabled ||
+    old.notchSpikeAlert !== next.notchSpikeAlert ||
     old.notifyThreshold !== next.notifyThreshold ||
     !sameIDs(old.hidden, next.hidden)
   ) {
@@ -185,12 +207,55 @@ export const listErr = signal("");
 export const loading = signal(0);
 export const loadedAt = signal(0);
 export const buckets = signal<Date[]>([]);
+export const openMode = signal<OpenMode | undefined>(undefined);
+export const isWideWindow = computed(
+  () => openMode.value === "window" || openMode.value === "fullscreen",
+);
+
+export const canTrayContent = signal(false);
+export const canTrayContentIcon = signal(false);
+export const canNotchActivity = signal(false);
+export const canNotchSetState = signal(false);
+export const canOpenSettings = signal(false);
+
+let capsInit: Promise<void> | null = null;
+
+export function initCapabilities(): Promise<void> {
+  if (capsInit) return capsInit;
+  if (typeof $metrix === "undefined" || typeof $metrix.caniuse !== "function") {
+    capsInit = Promise.resolve();
+    return capsInit;
+  }
+  const probe = (name: string): Promise<boolean> =>
+    $metrix.caniuse?.(name).catch(() => false) ?? Promise.resolve(false);
+  capsInit = Promise.all([
+    probe("render.tray.content"),
+    probe("render.tray.content.icon"),
+    probe("render.notch.activity"),
+    probe("notch.setState"),
+    probe("settings.open"),
+  ]).then(([trayContent, trayIcon, notchAct, notchState, settingsOpen]) => {
+    batch(() => {
+      canTrayContent.value = trayContent;
+      canTrayContentIcon.value = trayIcon;
+      canNotchActivity.value = notchAct;
+      canNotchSetState.value = notchState;
+      canOpenSettings.value = settingsOpen;
+    });
+    $metrix.invalidate();
+  });
+  return capsInit;
+}
+
+export function openHostSettings(): void {
+  if (!canOpenSettings.value) return;
+  void $metrix.settings?.open({ section: "inputs" }).catch(() => {});
+}
 
 let gen = 0;
 let refreshController: AbortController | null = null;
 let detailController: AbortController | null = null;
 let activeRequest: Promise<void> | null = null;
-let activeTimer: ReturnType<typeof setInterval> | null = null;
 const rangeCache = new Map<number, RangeSnapshot>();
 
 export const currentGen = (): number => gen;
@@ -233,6 +298,9 @@ export function normalizeEndpoint(raw: unknown): string {
 
 export function initEndpoints(env?: MetrixEnv): void {
   envRef = env ?? { inputs: {} };
+  if (env && "openMode" in env && openMode.value !== env.openMode) {
+    openMode.value = env.openMode;
+  }
   const inputs = envRef.inputs ?? {};
   const base = normalizeEndpoint(inputs.baseURL);
   const key = optionalSecret("apiKey").trim();
@@ -261,6 +329,7 @@ export function initEndpoints(env?: MetrixEnv): void {
     resetAlert();
     abortRequests();
     rangeCache.clear();
+    hourlyBySite.value = new Map();
     activeRequest = null;
     batch(() => {
       loading.value = 0;
@@ -662,6 +731,31 @@ export const totals = computed<[SiteStats, SiteStats, number[], number, boolean]
   return [cur, prev, visitors ?? [], active, loaded];
 });
 
+const hourlyBySite = signal(new Map<string, number[]>());
+export const sparkline24h = computed(() => {
+  const lines = visible.value.map((site) => hourlyBySite.value.get(site.id));
+  if (!lines.length || lines.some((line) => !line)) return [];
+  return lines[0]!.map((_, i) => lines.reduce((sum, line) => sum + line![i], 0));
+});
+
+async function hourlyVisitors(signal: AbortSignal): Promise<Map<string, number[]>> {
+  const result = new Map<string, number[]>();
+  const [from, to, buckets] = spanWindow(SPANS[0], new Date());
+  await Promise.all(
+    sites.value.map(async (site) => {
+      if (cfg.value.range === 0) {
+        if (site.seriesAvailable) result.set(site.id, site.visitors);
+      } else if (canTrayContent.value && cfg.value.trayStyle === "sparkline") {
+        const series = await apiSeries(site.id, from, to, "hour", $metrix.timeZone, signal).catch(
+          () => null,
+        );
+        if (series) result.set(site.id, bucketize(series[1], buckets, true));
+      }
+    }),
+  );
+  return result;
+}
+
 export const liveTotal = computed<number>(() => visible.value.reduce((n, s) => n + s.active, 0));
 
 function alertBatch(g: number, revision: number, list: readonly SiteRecord[]): AlertBatch {
@@ -677,10 +771,12 @@ function evaluateAlert(
   batchInfo: AlertBatch,
   results: readonly (ActiveResult | undefined)[],
 ): void {
+  const wantNotif = cfg.value.notifyEnabled;
+  const wantNotch = cfg.value.notchSpikeAlert && canNotchActivity.value;
   if (
     batchInfo.g !== gen ||
     batchInfo.revision !== alertRevision ||
-    !cfg.value.notifyEnabled ||
+    (!wantNotif && !wantNotch) ||
     !sameIDs(
       batchInfo.ids,
       sites.value.map((s) => s.id),
@@ -690,30 +786,72 @@ function evaluateAlert(
     return;
   }
   let total = 0;
+  let topId = batchInfo.visible[0];
+  let topCount = -1;
   for (const id of batchInfo.visible) {
     const result = results.find((r) => r && r.id === id);
     if (!result || result.active === null) return;
     total += result.active;
+    if (result.active > topCount) {
+      topCount = result.active;
+      topId = id;
+    }
   }
   if (total <= cfg.value.notifyThreshold) {
     alertLatched = false;
+    if (activeSpike.value) {
+      activeSpike.value = null;
+      $metrix.invalidate();
+    }
     return;
   }
   if (alertLatched) return;
   alertLatched = true;
-  if (typeof Notification !== "function") return;
-  const body = fill(tr("Above {threshold} across {n} visible websites."), {
-    threshold: cfg.value.notifyThreshold,
-    n: batchInfo.visible.length,
-  });
-  try {
-    new Notification(`Umami · ${fill(tr("{n} online"), { n: total })}`, {
-      body,
-      tag: "live-visitors",
-      silent: true,
+  if (wantNotif && typeof Notification === "function") {
+    const body = fill(tr("Above {threshold} across {n} visible websites."), {
+      threshold: cfg.value.notifyThreshold,
+      n: batchInfo.visible.length,
     });
-  } catch {
-    // Ignore host notification delivery failures.
+    try {
+      new Notification(`Umami · ${fill(tr("{n} online"), { n: total })}`, {
+        body,
+        tag: "live-visitors",
+        silent: true,
+      });
+    } catch {
+      // Ignore host notification delivery failures.
+    }
+  }
+  if (wantNotch) {
+    const topSite = siteById(topId);
+    const spikeId = `spike-${Date.now()}`;
+    activeSpike.value = {
+      id: spikeId,
+      siteId: topId,
+      siteName: topSite?.name || topSite?.domain || "Umami",
+      active: Math.max(topCount, 0),
+      total,
+      topPage: topSite?.pages?.[0]?.x ?? null,
+      expiresAt: Date.now() + 120_000,
+    };
+    $metrix.invalidate();
+    if (topSite && !topSite.pages) {
+      const [from, to] = spanWindow(SPANS[0], new Date());
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 8_000);
+      void apiMetrics(topSite.id, "path", from, to, 1, ctrl.signal)
+        .then((rows) => {
+          if (activeSpike.value?.id === spikeId && rows[0]?.x) {
+            activeSpike.value = { ...activeSpike.value, topPage: rows[0].x };
+            $metrix.invalidate();
+          }
+        })
+        .catch(() => {})
+        .finally(() => clearTimeout(t));
+    }
+    if (cfg.value.notchSpikeExpand && canNotchSetState.value) {
+      void $metrix.notch?.setState("expanded", { durationMs: 8000 }).catch(() => {});
+    }
   }
 }
 
@@ -756,8 +894,11 @@ export async function refresh(knownSites = false): Promise<void> {
       ...list.map((w) => loadSite(g, w.id, sp, from, to, bks, signal)),
       detail ? detail.then(() => undefined) : Promise.resolve(undefined),
     ]);
+    if (g !== gen) return;
     evaluateAlert(batchAlert, results);
+    const hourly = await hourlyVisitors(signal);
     if (g === gen) {
+      hourlyBySite.value = hourly;
       if (!listErr.value && sites.value.every((s) => !s.err && !s.detailErr)) {
         loadedAt.value = Date.now();
       }
@@ -870,12 +1011,6 @@ export async function refreshActive(): Promise<void> {
   } finally {
     clearTimeout(timer);
     if (g === gen) activeRequest = null;
-  }
-}
-
-export function ensureActiveTimer(): void {
-  if (activeTimer === null) {
-    activeTimer = setInterval(() => launch(refreshActive()), 60e3);
   }
 }
 

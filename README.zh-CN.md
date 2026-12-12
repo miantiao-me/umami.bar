@@ -18,7 +18,7 @@
 
 ## 安装与连接
 
-1. 需要 **Metrix.Bar 0.3.0+**。下载 [umami.bar](dist/umami.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
+1. 需要 **Metrix.Bar 0.4.1+**。下载 [umami.bar](dist/umami.bar?raw=1) 并导入 [Metrix.Bar](https://metrix.bar/)。
 2. 打开 Metrix.Bar 中的看板设置并填写：
    - **Umami Cloud**：保持 **API 端点** 为 `https://api.umami.is`，并在 `cloud.umami.is` 的 **Account → API keys** 生成并填入 **API 密钥**。
    - **自托管 Umami v2**：将 **API 端点** 设为实例源地址（例如 `https://umami.example.com`），填写 **API 密钥**，或填写 **用户名** 和 **密码**。

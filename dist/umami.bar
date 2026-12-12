@@ -1,15 +1,16 @@
-<bar protocol-version="0" min-app-version="0.3.0"
+<bar protocol-version="0" min-app-version="0.4.1"
      widget="true"
      notch="true"
      category="analytics"
-     version="1.3.0"
+     version="1.4.0"
      icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%20428%20389.11%22%3E%3Cg%20data-name%3D%22Layer%202%22%3E%3Cg%20data-name%3D%22Layer%204%22%3E%3Ccircle%20cx%3D%22214.15%22%20cy%3D%22181%22%20r%3D%22171%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2220%22%3E%3C%2Fcircle%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M413%20134.11H15.29a15%2015%200%200%200-15%2015v15.3C.12%20168%200%20171.52%200%20175.11c0%20118.19%2095.81%20214%20214%20214%20116.4%200%20211.1-92.94%20213.93-208.67%200-.44.07-.88.07-1.33v-30a15%2015%200%200%200-15-15%22%3E%3C%2Fpath%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"
      description="Monitor website traffic with Umami Analytics."
      license="Apache-2.0"
      homepage="https://github.com/miantiao-me/umami.bar"
      id="umami"
      title="Umami"
-     refresh="5m"
+     refresh="1m"
+     pause-on-battery="true"
      material="solid">
 
   <locale lang="zh-Hans" description="使用 Umami Analytics 监控网站流量。" />
@@ -107,9 +108,19 @@ var STRINGS = {
 		Notifications: "通知",
 		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "可见网站的实时总人数超过阈值时通知一次；回落到阈值或以下后，下次超过时再次通知。",
 		"Notify when live visitors exceed the threshold": "实时访客超过阈值时通知",
+		"Auto-expand Notch on spike": "流量激增时自动展开刘海",
+		"Count + 24h sparkline": "人数 + 24h 趋势",
+		"Count only": "仅人数",
+		"Menu Bar": "菜单栏",
+		"Menu bar style": "菜单栏样式",
+		"Notch spike alert": "刘海流量激增提醒",
+		"Open Settings": "打开设置",
 		"Open Umami": "打开 Umami",
 		"Open Umami to configure your websites.": "打开 Umami 看板以配置网站。",
 		"Open in Umami": "在 Umami 中打开",
+		"Show a Notch activity pill when live visitors exceed the threshold": "实时访客超过阈值时在刘海显示活动提示",
+		"Top page": "热门页面",
+		"Traffic spike": "流量激增",
 		Order: "排序",
 		Pages: "页面",
 		Range: "时间范围",
@@ -191,9 +202,19 @@ var STRINGS = {
 		Notifications: "通知",
 		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "可見網站的即時總人數超過門檻時通知一次；回落到門檻或以下後，下次超過時再次通知。",
 		"Notify when live visitors exceed the threshold": "即時訪客超過門檻時通知",
+		"Auto-expand Notch on spike": "流量激增時自動展開瀏海",
+		"Count + 24h sparkline": "人數 + 24h 趨勢",
+		"Count only": "僅人數",
+		"Menu Bar": "選單列",
+		"Menu bar style": "選單列樣式",
+		"Notch spike alert": "瀏海流量激增提醒",
+		"Open Settings": "開啟設定",
 		"Open Umami": "開啟 Umami",
 		"Open Umami to configure your websites.": "開啟 Umami 看板以設定網站。",
 		"Open in Umami": "在 Umami 中開啟",
+		"Show a Notch activity pill when live visitors exceed the threshold": "即時訪客超過門檻時在瀏海顯示活動提示",
+		"Top page": "熱門頁面",
+		"Traffic spike": "流量激增",
 		Order: "排序",
 		Pages: "頁面",
 		Range: "時間範圍",
@@ -275,9 +296,19 @@ var STRINGS = {
 		Notifications: "通知",
 		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "表示中のウェブサイトのリアルタイム合計がしきい値を超えたら一度通知します。しきい値以下に戻った後、再び超えたときにもう一度通知します。",
 		"Notify when live visitors exceed the threshold": "リアルタイム訪問者がしきい値を超えたら通知",
+		"Auto-expand Notch on spike": "急増時にノッチを自動展開",
+		"Count + 24h sparkline": "人数 + 24時間推移",
+		"Count only": "人数のみ",
+		"Menu Bar": "メニューバー",
+		"Menu bar style": "メニューバースタイル",
+		"Notch spike alert": "ノッチ急増アラート",
+		"Open Settings": "設定を開く",
 		"Open Umami": "Umami を開く",
 		"Open Umami to configure your websites.": "Umami を開いてウェブサイトを設定してください。",
 		"Open in Umami": "Umami で開く",
+		"Show a Notch activity pill when live visitors exceed the threshold": "リアルタイム訪問者がしきい値を超えたらノッチにアクティビティを表示",
+		"Top page": "人気ページ",
+		"Traffic spike": "トラフィック急増",
 		Order: "並び順",
 		Pages: "ページ",
 		Range: "期間",
@@ -359,9 +390,19 @@ var STRINGS = {
 		Notifications: "알림",
 		"Notify once when the live total for visible websites exceeds the threshold. After it falls back to the threshold or below, notify again on the next rise.": "표시된 웹사이트의 실시간 합계가 기준을 넘으면 한 번 알립니다. 기준 이하로 내려간 뒤 다시 넘으면 다시 알립니다.",
 		"Notify when live visitors exceed the threshold": "실시간 방문자가 기준을 넘으면 알림",
+		"Auto-expand Notch on spike": "급증 시 노치 자동 확장",
+		"Count + 24h sparkline": "인원 + 24시간 추세",
+		"Count only": "인원만",
+		"Menu Bar": "메뉴 막대",
+		"Menu bar style": "메뉴 막대 스타일",
+		"Notch spike alert": "노치 트래픽 급증 알림",
+		"Open Settings": "설정 열기",
 		"Open Umami": "Umami 열기",
 		"Open Umami to configure your websites.": "Umami를 열어 웹사이트를 설정하세요.",
 		"Open in Umami": "Umami에서 열기",
+		"Show a Notch activity pill when live visitors exceed the threshold": "실시간 방문자가 기준을 넘으면 노치에 활동 표시",
+		"Top page": "인기 페이지",
+		"Traffic spike": "트래픽 급증",
 		Order: "순서",
 		Pages: "페이지",
 		Range: "기간",
@@ -662,7 +703,10 @@ function loadConfig() {
 		order: [],
 		customOrder: false,
 		notifyEnabled: false,
-		notifyThreshold: 100
+		notifyThreshold: 100,
+		trayStyle: "sparkline",
+		notchSpikeAlert: true,
+		notchSpikeExpand: false
 	};
 	try {
 		const parsed = JSON.parse(localStorage.getItem("umami.cfg") || "{}");
@@ -674,6 +718,9 @@ function loadConfig() {
 	base.customOrder = base.customOrder === true;
 	base.notifyEnabled = base.notifyEnabled === true;
 	if (!Number.isSafeInteger(base.notifyThreshold) || base.notifyThreshold < 0) base.notifyThreshold = 100;
+	base.trayStyle = base.trayStyle === "count" ? "count" : "sparkline";
+	base.notchSpikeAlert = base.notchSpikeAlert !== false;
+	base.notchSpikeExpand = base.notchSpikeExpand === true;
 	return base;
 }
 var cfg = signal(loadConfig());
@@ -684,9 +731,11 @@ function saveCfg() {
 }
 var alertRevision = 0;
 var alertLatched = false;
+var activeSpike = signal(null);
 function resetAlert() {
 	alertRevision++;
 	alertLatched = false;
+	activeSpike.value = null;
 }
 var sameIDs = (a, b) => JSON.stringify(a.slice().sort()) === JSON.stringify(b.slice().sort());
 var notifyDraft = signal(String(cfg.value.notifyThreshold));
@@ -697,7 +746,7 @@ function patchCfg(patch) {
 		...old,
 		...patch
 	};
-	if (old.notifyEnabled !== next.notifyEnabled || old.notifyThreshold !== next.notifyThreshold || !sameIDs(old.hidden, next.hidden)) resetAlert();
+	if (old.notifyEnabled !== next.notifyEnabled || old.notchSpikeAlert !== next.notchSpikeAlert || old.notifyThreshold !== next.notifyThreshold || !sameIDs(old.hidden, next.hidden)) resetAlert();
 	cfg.value = next;
 	saveCfg();
 }
@@ -728,11 +777,47 @@ var listErr = signal("");
 var loading = signal(0);
 var loadedAt = signal(0);
 var buckets = signal([]);
+var openMode = signal(void 0);
+var isWideWindow = computed(() => openMode.value === "window" || openMode.value === "fullscreen");
+var canTrayContent = signal(false);
+var canTrayContentIcon = signal(false);
+var canNotchActivity = signal(false);
+var canNotchSetState = signal(false);
+var canOpenSettings = signal(false);
+var capsInit = null;
+function initCapabilities() {
+	if (capsInit) return capsInit;
+	if (typeof $metrix === "undefined" || typeof $metrix.caniuse !== "function") {
+		capsInit = Promise.resolve();
+		return capsInit;
+	}
+	const probe = (name) => $metrix.caniuse?.(name).catch(() => false) ?? Promise.resolve(false);
+	capsInit = Promise.all([
+		probe("render.tray.content"),
+		probe("render.tray.content.icon"),
+		probe("render.notch.activity"),
+		probe("notch.setState"),
+		probe("settings.open")
+	]).then(([trayContent, trayIcon, notchAct, notchState, settingsOpen]) => {
+		batch(() => {
+			canTrayContent.value = trayContent;
+			canTrayContentIcon.value = trayIcon;
+			canNotchActivity.value = notchAct;
+			canNotchSetState.value = notchState;
+			canOpenSettings.value = settingsOpen;
+		});
+		$metrix.invalidate();
+	});
+	return capsInit;
+}
+function openHostSettings() {
+	if (!canOpenSettings.value) return;
+	$metrix.settings?.open({ section: "inputs" }).catch(() => {});
+}
 var gen = 0;
 var refreshController = null;
 var detailController = null;
 var activeRequest = null;
-var activeTimer = null;
 var rangeCache = /* @__PURE__ */ new Map();
 var currentGen = () => gen;
 function configured() {
@@ -762,6 +847,7 @@ function normalizeEndpoint(raw) {
 }
 function initEndpoints(env) {
 	envRef = env ?? { inputs: {} };
+	if (env && "openMode" in env && openMode.value !== env.openMode) openMode.value = env.openMode;
 	const inputs = envRef.inputs ?? {};
 	const base = normalizeEndpoint(inputs.baseURL);
 	const key = optionalSecret("apiKey").trim();
@@ -783,6 +869,7 @@ function initEndpoints(env) {
 		resetAlert();
 		abortRequests();
 		rangeCache.clear();
+		hourlyBySite.value = /* @__PURE__ */ new Map();
 		activeRequest = null;
 		batch(() => {
 			loading.value = 0;
@@ -1103,6 +1190,25 @@ var totals = computed(() => {
 		loaded
 	];
 });
+var hourlyBySite = signal(/* @__PURE__ */ new Map());
+var sparkline24h = computed(() => {
+	const lines = visible.value.map((site) => hourlyBySite.value.get(site.id));
+	if (!lines.length || lines.some((line) => !line)) return [];
+	return lines[0].map((_, i) => lines.reduce((sum, line) => sum + line[i], 0));
+});
+async function hourlyVisitors(signal) {
+	const result = /* @__PURE__ */ new Map();
+	const [from, to, buckets] = spanWindow(SPANS[0], /* @__PURE__ */ new Date());
+	await Promise.all(sites.value.map(async (site) => {
+		if (cfg.value.range === 0) {
+			if (site.seriesAvailable) result.set(site.id, site.visitors);
+		} else if (canTrayContent.value && cfg.value.trayStyle === "sparkline") {
+			const series = await apiSeries(site.id, from, to, "hour", $metrix.timeZone, signal).catch(() => null);
+			if (series) result.set(site.id, bucketize(series[1], buckets, true));
+		}
+	}));
+	return result;
+}
 var liveTotal = computed(() => visible.value.reduce((n, s) => n + s.active, 0));
 function alertBatch(g, revision, list) {
 	return {
@@ -1113,31 +1219,73 @@ function alertBatch(g, revision, list) {
 	};
 }
 function evaluateAlert(batchInfo, results) {
-	if (batchInfo.g !== gen || batchInfo.revision !== alertRevision || !cfg.value.notifyEnabled || !sameIDs(batchInfo.ids, sites.value.map((s) => s.id)) || !batchInfo.visible.length) return;
+	const wantNotif = cfg.value.notifyEnabled;
+	const wantNotch = cfg.value.notchSpikeAlert && canNotchActivity.value;
+	if (batchInfo.g !== gen || batchInfo.revision !== alertRevision || !wantNotif && !wantNotch || !sameIDs(batchInfo.ids, sites.value.map((s) => s.id)) || !batchInfo.visible.length) return;
 	let total = 0;
+	let topId = batchInfo.visible[0];
+	let topCount = -1;
 	for (const id of batchInfo.visible) {
 		const result = results.find((r) => r && r.id === id);
 		if (!result || result.active === null) return;
 		total += result.active;
+		if (result.active > topCount) {
+			topCount = result.active;
+			topId = id;
+		}
 	}
 	if (total <= cfg.value.notifyThreshold) {
 		alertLatched = false;
+		if (activeSpike.value) {
+			activeSpike.value = null;
+			$metrix.invalidate();
+		}
 		return;
 	}
 	if (alertLatched) return;
 	alertLatched = true;
-	if (typeof Notification !== "function") return;
-	const body = fill(tr("Above {threshold} across {n} visible websites."), {
-		threshold: cfg.value.notifyThreshold,
-		n: batchInfo.visible.length
-	});
-	try {
-		new Notification(`Umami · ${fill(tr("{n} online"), { n: total })}`, {
-			body,
-			tag: "live-visitors",
-			silent: true
+	if (wantNotif && typeof Notification === "function") {
+		const body = fill(tr("Above {threshold} across {n} visible websites."), {
+			threshold: cfg.value.notifyThreshold,
+			n: batchInfo.visible.length
 		});
-	} catch {}
+		try {
+			new Notification(`Umami · ${fill(tr("{n} online"), { n: total })}`, {
+				body,
+				tag: "live-visitors",
+				silent: true
+			});
+		} catch {}
+	}
+	if (wantNotch) {
+		const topSite = siteById(topId);
+		const spikeId = `spike-${Date.now()}`;
+		activeSpike.value = {
+			id: spikeId,
+			siteId: topId,
+			siteName: topSite?.name || topSite?.domain || "Umami",
+			active: Math.max(topCount, 0),
+			total,
+			topPage: topSite?.pages?.[0]?.x ?? null,
+			expiresAt: Date.now() + 12e4
+		};
+		$metrix.invalidate();
+		if (topSite && !topSite.pages) {
+			const [from, to] = spanWindow(SPANS[0], /* @__PURE__ */ new Date());
+			const ctrl = new AbortController();
+			const t = setTimeout(() => ctrl.abort(), 8e3);
+			apiMetrics(topSite.id, "path", from, to, 1, ctrl.signal).then((rows) => {
+				if (activeSpike.value?.id === spikeId && rows[0]?.x) {
+					activeSpike.value = {
+						...activeSpike.value,
+						topPage: rows[0].x
+					};
+					$metrix.invalidate();
+				}
+			}).catch(() => {}).finally(() => clearTimeout(t));
+		}
+		if (cfg.value.notchSpikeExpand && canNotchSetState.value) $metrix.notch?.setState("expanded", { durationMs: 8e3 }).catch(() => {});
+	}
 }
 async function refresh(knownSites = false) {
 	if (!configured() || !session) return;
@@ -1170,8 +1318,13 @@ async function refresh(knownSites = false) {
 		}
 		const list = sites.value.slice().sort((a, b) => a.id === openId.value ? -1 : b.id === openId.value ? 1 : 0);
 		const detail = page.value === "site" && openId.value ? loadDetail(signal) : null;
-		evaluateAlert(alertBatch(g, revision, list), await Promise.all([...list.map((w) => loadSite(g, w.id, sp, from, to, bks, signal)), detail ? detail.then(() => void 0) : Promise.resolve(void 0)]));
+		const batchAlert = alertBatch(g, revision, list);
+		const results = await Promise.all([...list.map((w) => loadSite(g, w.id, sp, from, to, bks, signal)), detail ? detail.then(() => void 0) : Promise.resolve(void 0)]);
+		if (g !== gen) return;
+		evaluateAlert(batchAlert, results);
+		const hourly = await hourlyVisitors(signal);
 		if (g === gen) {
+			hourlyBySite.value = hourly;
 			if (!listErr.value && sites.value.every((s) => !s.err && !s.detailErr)) loadedAt.value = Date.now();
 			cacheRange();
 		}
@@ -1266,9 +1419,6 @@ async function refreshActive() {
 		clearTimeout(timer);
 		if (g === gen) activeRequest = null;
 	}
-}
-function ensureActiveTimer() {
-	if (activeTimer === null) activeTimer = setInterval(() => launch(refreshActive()), 6e4);
 }
 function openSite(id) {
 	batch(() => {
@@ -1978,7 +2128,10 @@ function Problem(props) {
 	}, listErr.value ? C("Button", {
 		key: "retry",
 		onClick: launchRefresh
-	}, tr("Try again")) : null, C("Button", {
+	}, tr("Try again")) : null, listErr.value && canOpenSettings.value ? C("Button", {
+		key: "host-settings",
+		onClick: openHostSettings
+	}, tr("Open Settings")) : null, C("Button", {
 		key: "open-settings",
 		onClick: showSettings
 	}, tr("Settings"))));
@@ -2003,45 +2156,62 @@ function ListBody() {
 		title: tr("Every website is hidden"),
 		detail: tr("Choose the websites to show in Settings.")
 	});
+	const errBanner = listErr.value ? C("Column", {
+		padding: [8, GUT],
+		gap: 4
+	}, TX(listErr.value, {
+		fontSize: 12,
+		textColor: K.muted
+	}), C("Button", { onClick: launchRefresh }, tr("Try again"))) : null;
+	const listHeader = C("Row", {
+		padding: [
+			8,
+			GUT,
+			2,
+			GUT
+		],
+		gap: 2,
+		alignItems: "center",
+		fontSize: 11,
+		fontWeight: 500,
+		textColor: K.faint
+	}, TX(tr("Websites")), C(OrderMenu), C("Spacer"), TX(tr("Visitors")));
+	const listEl = C("List", {
+		key: "sites",
+		grow: 1,
+		minHeight: 0,
+		fillWidth: true,
+		padding: [
+			0,
+			6,
+			6,
+			6
+		],
+		label: tr("Websites"),
+		onReorder: (rows, to) => reorderVisible(vis, rows, to)
+	}, vis.map((s) => C(SiteRow, {
+		s,
+		key: s.id
+	})));
+	if (isWideWindow.value) return [errBanner, C("Row", {
+		grow: 1,
+		minHeight: 0,
+		fillWidth: true,
+		gap: 0
+	}, C("Column", {
+		width: 320,
+		shrink: 0,
+		minHeight: 0
+	}, C(Summary)), C("Divider", { orientation: "vertical" }), C("Column", {
+		grow: 1,
+		minWidth: 0,
+		minHeight: 0
+	}, listHeader, listEl))];
 	return [
-		listErr.value ? C("Column", {
-			padding: [8, GUT],
-			gap: 4
-		}, TX(listErr.value, {
-			fontSize: 12,
-			textColor: K.muted
-		}), C("Button", { onClick: launchRefresh }, tr("Try again"))) : null,
+		errBanner,
 		C(Summary),
-		C("Row", {
-			padding: [
-				8,
-				GUT,
-				2,
-				GUT
-			],
-			gap: 2,
-			alignItems: "center",
-			fontSize: 11,
-			fontWeight: 500,
-			textColor: K.faint
-		}, TX(tr("Websites")), C(OrderMenu), C("Spacer"), TX(tr("Visitors"))),
-		C("List", {
-			key: "sites",
-			grow: 1,
-			minHeight: 0,
-			fillWidth: true,
-			padding: [
-				0,
-				6,
-				6,
-				6
-			],
-			label: tr("Websites"),
-			onReorder: (rows, to) => reorderVisible(vis, rows, to)
-		}, vis.map((s) => C(SiteRow, {
-			s,
-			key: s.id
-		})))
+		listHeader,
+		listEl
 	];
 }
 function ListPage() {
@@ -2323,14 +2493,38 @@ function SitePage() {
 			singleLine: true,
 			minWidth: 0,
 			shrink: 1
-		}) : null), C(AlertRow, { err: s.err }), !s.loaded || s.statsAvailable ? metricsGrid(s) : null, s.seriesAvailable ? C(DetailChart, { s }) : null, C(AlertRow, { err: s.detailErr }), ...BREAKDOWNS.map((b) => C(Breakdown, {
+		}) : null), C(AlertRow, { err: s.err }), ...isWideWindow.value ? [C("Row", {
+			gap: 20,
+			alignItems: "start",
+			fillWidth: true
+		}, C("Column", {
+			grow: 1,
+			minWidth: 0,
+			gap: 18
+		}, !s.loaded || s.statsAvailable ? metricsGrid(s) : null, s.seriesAvailable ? C(DetailChart, { s }) : null), C("Column", {
+			width: 280,
+			shrink: 0,
+			gap: 18
+		}, C(AlertRow, { err: s.detailErr }), ...BREAKDOWNS.map((b) => C(Breakdown, {
 			k: b.k,
 			title: tr(b.title),
 			unit: tr(b.unit),
 			kind: b.kind,
 			rows: s[b.k],
 			loading: s.detailGen === g && s[b.k] === null && !s.detailErr
-		})))
+		}))))] : [
+			!s.loaded || s.statsAvailable ? metricsGrid(s) : null,
+			s.seriesAvailable ? C(DetailChart, { s }) : null,
+			C(AlertRow, { err: s.detailErr }),
+			...BREAKDOWNS.map((b) => C(Breakdown, {
+				k: b.k,
+				title: tr(b.title),
+				unit: tr(b.unit),
+				kind: b.kind,
+				rows: s[b.k],
+				loading: s.detailGen === g && s[b.k] === null && !s.detailErr
+			}))
+		])
 	];
 }
 function Mark(props) {
@@ -2406,8 +2600,31 @@ function SettingsPage() {
 			fontSize: 12,
 			textColor: K.muted,
 			lineHeight: 1.4
-		})
-	]), section(tr("Notifications"), [
+		}),
+		canOpenSettings.value ? C("Row", { margin: [
+			8,
+			0,
+			0,
+			0
+		] }, C("Button", {
+			key: "open-host-settings",
+			variant: "primary",
+			onClick: openHostSettings
+		}, TX(tr("Open Settings")))) : null
+	]), canTrayContent.value ? section(tr("Menu Bar"), [C("Segmented", {
+		key: "tray-style",
+		items: [{
+			label: tr("Count only"),
+			value: "count"
+		}, {
+			label: tr("Count + 24h sparkline"),
+			value: "sparkline"
+		}],
+		value: cfg.value.trayStyle,
+		label: tr("Menu bar style"),
+		alignSelf: "start",
+		onChange: (v) => patchCfg({ trayStyle: v === "count" ? "count" : "sparkline" })
+	})]) : null, section(tr("Notifications"), [
 		C("Row", {
 			gap: 8,
 			alignItems: "center"
@@ -2422,6 +2639,34 @@ function SettingsPage() {
 			value: cfg.value.notifyEnabled,
 			onChange: (value) => patchCfg({ notifyEnabled: value })
 		})),
+		canNotchActivity.value ? C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, TX(tr("Notch spike alert"), {
+			grow: 1,
+			shrink: 1,
+			minWidth: 0
+		}), C("Switch", {
+			key: "notch-spike-enabled",
+			label: tr("Show a Notch activity pill when live visitors exceed the threshold"),
+			shrink: 0,
+			value: cfg.value.notchSpikeAlert,
+			onChange: (value) => patchCfg({ notchSpikeAlert: value })
+		})) : null,
+		canNotchActivity.value && cfg.value.notchSpikeAlert && canNotchSetState.value ? C("Row", {
+			gap: 8,
+			alignItems: "center"
+		}, TX(tr("Auto-expand Notch on spike"), {
+			grow: 1,
+			shrink: 1,
+			minWidth: 0
+		}), C("Switch", {
+			key: "notch-spike-expand",
+			label: tr("Auto-expand Notch on spike"),
+			shrink: 0,
+			value: cfg.value.notchSpikeExpand,
+			onChange: (value) => patchCfg({ notchSpikeExpand: value })
+		})) : null,
 		TX(tr("Visitor threshold"), {
 			fontSize: 12,
 			textColor: K.muted
@@ -2540,7 +2785,7 @@ function panelTree() {
 		props: {
 			fontSize: 13,
 			textColor: K.text,
-			preferredWidth: PANEL_W,
+			preferredWidth: isWideWindow.value ? 760 : PANEL_W,
 			fill: true,
 			minWidth: 0,
 			minHeight: 0,
@@ -2764,11 +3009,36 @@ function notchExpanded(d, live) {
 		textAlign: "center",
 		singleLine: false
 	}));
+	const spike = activeSpike.value && activeSpike.value.expiresAt > Date.now() ? activeSpike.value : null;
 	return widgetNode("Column", {
 		gap: 12,
 		padding: [10, 14],
 		fillWidth: true
-	}, widgetNode("Row", {
+	}, spike ? widgetNode("Row", {
+		gap: 8,
+		padding: [6, 10],
+		radius: 8,
+		background: K.hover,
+		alignItems: "center",
+		fillWidth: true,
+		cursor: "pointer",
+		onClick: () => {
+			openSite(spike.siteId);
+			$metrix.panel?.open().catch(() => {});
+		}
+	}, notchText(tr("Traffic spike"), {
+		fontSize: 11,
+		fontWeight: 600,
+		textColor: K.up
+	}), notchText(spike.siteName, {
+		fontSize: 12,
+		fontWeight: 600,
+		grow: 1,
+		minWidth: 0
+	}), spike.topPage ? notchText(`${tr("Top page")}: ${pathLabel("path", spike.topPage)}`, {
+		fontSize: 11,
+		textColor: K.muted
+	}) : null) : null, widgetNode("Row", {
 		gap: 8,
 		alignItems: "center",
 		fillWidth: true
@@ -2818,6 +3088,7 @@ function notchExpanded(d, live) {
 }
 function notchTree(d) {
 	const live = Number.isFinite(d.live) ? d.live : null;
+	const spike = canNotchActivity.value && activeSpike.value && activeSpike.value.expiresAt > Date.now() ? activeSpike.value : null;
 	return {
 		compact: {
 			leading: notchMark(16),
@@ -2828,7 +3099,67 @@ function notchTree(d) {
 			})
 		},
 		minimal: notchMark(15),
-		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live) : void 0
+		expanded: $metrix.outputs?.().notch === "expanded" ? notchExpanded(d, live) : void 0,
+		...spike ? { activity: {
+			id: spike.id,
+			expiresAt: spike.expiresAt
+		} } : {}
+	};
+}
+function trayContentNode(live) {
+	if (!canTrayContent.value || cfg.value.trayStyle !== "sparkline") return void 0;
+	const series = sparkline24h.value;
+	const label = count(live);
+	const showIcon = canTrayContentIcon.value;
+	const showChart = series.length >= 2;
+	const textW = Math.max(16, label.length * 8 + 4);
+	const width = Math.min(240, Math.max(24, (showIcon ? 18 : 0) + textW + (showChart ? 42 : 0) + 6));
+	const children = [];
+	if (showIcon) children.push({
+		type: "Icon",
+		props: {
+			svg: BRAND,
+			fontSize: 13,
+			width: 13,
+			height: 13
+		},
+		children: []
+	});
+	children.push({
+		type: "Text",
+		props: {
+			text: label,
+			fontSize: 12,
+			fontWeight: 600
+		},
+		children: []
+	});
+	if (showChart) children.push({
+		type: "Chart",
+		props: {
+			type: "area",
+			width: 38,
+			height: 16,
+			strokeWidth: 1.5,
+			series: [{
+				name: "24h",
+				points: series.map((y, x) => ({
+					x,
+					y: Number.isFinite(y) ? y : 0
+				}))
+			}]
+		},
+		children: []
+	});
+	return {
+		type: "Row",
+		props: {
+			width,
+			height: 22,
+			gap: 4,
+			alignItems: "center"
+		},
+		children
 	};
 }
 function trayTree() {
@@ -2837,10 +3168,12 @@ function trayTree() {
 	const ready = configured() && sites.value.length > 0;
 	const title = ready ? String(live) : "";
 	const tooltip = ready ? fill(tr(live === 1 ? "{n} visitor online" : "{n} visitors online"), { n: live }) : "Umami";
+	const content = ready ? trayContentNode(live) : void 0;
 	return {
 		icon: `data:image/svg+xml,${encodeURIComponent(BRAND)}`,
 		iconTemplate: true,
 		title,
+		...content ? { content } : {},
 		tooltip,
 		error: failed ? listErr.value : "",
 		menu: [{
@@ -2855,8 +3188,9 @@ function trayTree() {
 // src/index.ts
 async function scheduled(env) {
 	initEndpoints(env);
-	ensureActiveTimer();
-	if (!env.reason || env.reason === "initial") await refresh();
+	await initCapabilities();
+	if (env.reason === "interval" && loadedAt.value && Date.now() - loadedAt.value < 3e5) launch(refreshActive());
+	else if (!env.reason || env.reason === "initial") await refresh();
 	else launchRefresh();
 }
 function render(env) {
@@ -2875,7 +3209,7 @@ function render(env) {
 }
 async function event(name, payload) {
 	if (name === "lifecycle" && payload?.type === "start") {
-		await initLocale();
+		await Promise.all([initLocale(), initCapabilities()]);
 		return;
 	}
 	if (name === "system" && payload?.type === "notification.click" && payload.tag === "live-visitors") {
