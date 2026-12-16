@@ -1,9 +1,9 @@
-<bar protocol-version="0" min-app-version="0.4.1"
+<bar protocol-version="0" min-app-version="0.4.7"
      widget="true"
      notch="true"
      category="analytics"
-     version="1.5.0"
-     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%20428%20389.11%22%3E%3Cg%20data-name%3D%22Layer%202%22%3E%3Cg%20data-name%3D%22Layer%204%22%3E%3Ccircle%20cx%3D%22214.15%22%20cy%3D%22181%22%20r%3D%22171%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2220%22%3E%3C%2Fcircle%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M413%20134.11H15.29a15%2015%200%200%200-15%2015v15.3C.12%20168%200%20171.52%200%20175.11c0%20118.19%2095.81%20214%20214%20214%20116.4%200%20211.1-92.94%20213.93-208.67%200-.44.07-.88.07-1.33v-30a15%2015%200%200%200-15-15%22%3E%3C%2Fpath%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+     version="1.5.1"
+     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%20428%20389.11%22%3E%3Ccircle%20cx%3D%22214.15%22%20cy%3D%22181%22%20r%3D%22171%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2220%22%3E%3C%2Fcircle%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M413%20134.11H15.29a15%2015%200%200%200-15%2015v15.3C.12%20168%200%20171.52%200%20175.11c0%20118.19%2095.81%20214%20214%20214%20116.4%200%20211.1-92.94%20213.93-208.67%200-.44.07-.88.07-1.33v-30a15%2015%200%200%200-15-15%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E"
      description="Monitor website traffic with Umami Analytics."
      license="Apache-2.0"
      homepage="https://github.com/miantiao-me/umami.bar"
@@ -22,7 +22,6 @@
   <permissions>
     <network origin="{{ inputs.baseURL }}" />
     <network origin="https://api.umami.is" />
-    <network origin="https://umami.is" />
     <network origin="https://esm.sh" />
   </permissions>
 
@@ -71,14 +70,15 @@
   </docs>
 
   <script apis="app match-media localStorage shell notification"><![CDATA[
-import { batch, computed, signal } from "https://esm.sh/@preact/signals@2.11.3?deps=preact@11.0.1,@preact/signals-core@1.14.4";
-import { h, options, render as render$1 } from "https://esm.sh/preact@11.0.1";
-import undom from "https://esm.sh/undom@0.4.0";
+import { batch, computed, signal } from "https://esm.sh/@preact/signals@2.11.3?deps=preact@11.0.1,@preact/signals-core@1.14.4&target=es2022";
+import { h, options, render as render$1 } from "https://esm.sh/preact@11.0.1?target=es2022";
+import undom from "https://esm.sh/undom@0.4.0?bundle&target=es2022";
 // src/i18n.ts
 var STRINGS = {
 	"zh-Hans": {
 		"Some websites are unavailable": "部分网站未返回数据",
 		"View details": "查看详情",
+		"Above {threshold} across 1 visible website.": "1 个可见网站超过 {threshold}。",
 		"Above {threshold} across {n} visible websites.": "{n} 个可见网站合计超过 {threshold}。",
 		"Add a website in Umami, and it shows up here.": "在 Umami 中添加网站后会显示在这里。",
 		"Bounce rate": "跳出率",
@@ -96,6 +96,7 @@ var STRINGS = {
 		"Drag websites to put them in your order, here or in the list.": "在这里或列表中拖动网站，即可按你的顺序排列。",
 		"Enter a non-negative whole number.": "请输入非负整数。",
 		"Every website is hidden": "所有网站都已隐藏",
+		"Invalid API endpoint URL.": "API 端点 URL 无效。",
 		"Invalid Umami response.": "Umami 响应无效。",
 		"Invalid live count": "实时人数无效",
 		"Invalid sign-in response.": "登录响应无效。",
@@ -164,7 +165,6 @@ var STRINGS = {
 		"previous 7 days": "过去 7 天",
 		"previous 90 days": "过去 90 天",
 		"up {p}": "上升 {p}",
-		views: "次浏览",
 		"{n} online": "{n} 人在线",
 		"{n} visitor in the last 5 minutes": "过去 5 分钟内 {n} 位访客",
 		"{n} visitor online": "{n} 位访客在线",
@@ -175,6 +175,7 @@ var STRINGS = {
 	"zh-Hant": {
 		"Some websites are unavailable": "部分網站未傳回資料",
 		"View details": "查看詳情",
+		"Above {threshold} across 1 visible website.": "1 個可見網站超過 {threshold}。",
 		"Above {threshold} across {n} visible websites.": "{n} 個可見網站合計超過 {threshold}。",
 		"Add a website in Umami, and it shows up here.": "在 Umami 中新增網站後會顯示在這裡。",
 		"Bounce rate": "跳出率",
@@ -192,6 +193,7 @@ var STRINGS = {
 		"Drag websites to put them in your order, here or in the list.": "在這裡或列表中拖曳網站，即可按你的順序排列。",
 		"Enter a non-negative whole number.": "請輸入非負整數。",
 		"Every website is hidden": "所有網站都已隱藏",
+		"Invalid API endpoint URL.": "API 端點 URL 無效。",
 		"Invalid Umami response.": "Umami 回應無效。",
 		"Invalid live count": "即時人數無效",
 		"Invalid sign-in response.": "登入回應無效。",
@@ -260,7 +262,6 @@ var STRINGS = {
 		"previous 7 days": "過去 7 天",
 		"previous 90 days": "過去 90 天",
 		"up {p}": "上升 {p}",
-		views: "次瀏覽",
 		"{n} online": "{n} 人在線",
 		"{n} visitor in the last 5 minutes": "過去 5 分鐘內 {n} 位訪客",
 		"{n} visitor online": "{n} 位訪客在線",
@@ -271,6 +272,7 @@ var STRINGS = {
 	ja: {
 		"Some websites are unavailable": "一部のサイトのデータがありません",
 		"View details": "詳細を表示",
+		"Above {threshold} across 1 visible website.": "表示中の 1 件のウェブサイトが {threshold} を超えました。",
 		"Above {threshold} across {n} visible websites.": "表示中の {n} 件のウェブサイトの合計が {threshold} を超えました。",
 		"Add a website in Umami, and it shows up here.": "Umami でウェブサイトを追加すると、ここに表示されます。",
 		"Bounce rate": "直帰率",
@@ -288,6 +290,7 @@ var STRINGS = {
 		"Drag websites to put them in your order, here or in the list.": "ここまたはリストでウェブサイトをドラッグして並べ替えます。",
 		"Enter a non-negative whole number.": "0 以上の整数を入力してください。",
 		"Every website is hidden": "すべてのウェブサイトが非表示です",
+		"Invalid API endpoint URL.": "API エンドポイント URL が無効です。",
 		"Invalid Umami response.": "Umami の応答が無効です。",
 		"Invalid live count": "リアルタイムの人数が無効です",
 		"Invalid sign-in response.": "サインインの応答が無効です。",
@@ -356,7 +359,6 @@ var STRINGS = {
 		"previous 7 days": "過去 7 日間",
 		"previous 90 days": "過去 90 日間",
 		"up {p}": "{p} 増加",
-		views: "回表示",
 		"{n} online": "{n} 人がオンライン",
 		"{n} visitor in the last 5 minutes": "過去 5 分間に {n} 人の訪問者",
 		"{n} visitor online": "{n} 人の訪問者がオンライン",
@@ -367,6 +369,7 @@ var STRINGS = {
 	ko: {
 		"Some websites are unavailable": "일부 사이트의 데이터가 없습니다",
 		"View details": "상세 보기",
+		"Above {threshold} across 1 visible website.": "표시된 웹사이트 1개가 {threshold}을(를) 넘었습니다.",
 		"Above {threshold} across {n} visible websites.": "표시된 웹사이트 {n}개의 합계가 {threshold}을(를) 넘었습니다.",
 		"Add a website in Umami, and it shows up here.": "Umami에서 웹사이트를 추가하면 여기에 표시됩니다.",
 		"Bounce rate": "이탈률",
@@ -384,6 +387,7 @@ var STRINGS = {
 		"Drag websites to put them in your order, here or in the list.": "여기나 목록에서 웹사이트를 끌어 순서를 정하세요.",
 		"Enter a non-negative whole number.": "0 이상의 정수를 입력하세요.",
 		"Every website is hidden": "모든 웹사이트가 숨겨져 있습니다",
+		"Invalid API endpoint URL.": "API 엔드포인트 URL이 올바르지 않습니다.",
 		"Invalid Umami response.": "Umami 응답이 올바르지 않습니다.",
 		"Invalid live count": "실시간 인원이 올바르지 않습니다",
 		"Invalid sign-in response.": "로그인 응답이 올바르지 않습니다.",
@@ -452,7 +456,6 @@ var STRINGS = {
 		"previous 7 days": "지난 7일",
 		"previous 90 days": "지난 90일",
 		"up {p}": "{p} 증가",
-		views: "회 조회",
 		"{n} online": "{n}명 온라인",
 		"{n} visitor in the last 5 minutes": "최근 5분 동안 방문자 {n}명",
 		"{n} visitor online": "방문자 {n}명 온라인",
@@ -463,7 +466,8 @@ var STRINGS = {
 };
 function matchLocale(tag) {
 	const lower = tag.trim().toLowerCase().replaceAll("_", "-");
-	if (/^zh-(hant|tw|hk|mo)(?:-|$)/.test(lower)) return "zh-Hant";
+	if (/^zh-hans(?:-|$)/.test(lower)) return "zh-Hans";
+	if (/^zh-(?:hant|tw|hk|mo)(?:-|$)/.test(lower)) return "zh-Hant";
 	if (/^zh(?:-|$)/.test(lower)) return "zh-Hans";
 	if (/^ja(?:-|$)/.test(lower)) return "ja";
 	if (/^ko(?:-|$)/.test(lower)) return "ko";
@@ -481,14 +485,17 @@ function detectLanguage() {
 }
 var currentLocale = signal(detectLanguage());
 async function initLocale() {
-	if (typeof $metrix === "undefined" || !await $metrix.caniuse?.("app.locale")) return;
-	const raw = await $metrix.system?.("app.locale");
-	if (!raw) return;
-	const next = matchLocale(raw) ?? "en";
-	if (next !== currentLocale.value) {
-		currentLocale.value = next;
-		$metrix.invalidate();
-	}
+	if (typeof $metrix === "undefined") return;
+	try {
+		if (!await $metrix.caniuse?.("app.locale")) return;
+		const raw = await $metrix.system?.("app.locale");
+		if (!raw || typeof raw !== "string") return;
+		const next = matchLocale(raw) ?? "en";
+		if (next !== currentLocale.value) {
+			currentLocale.value = next;
+			$metrix.invalidate();
+		}
+	} catch {}
 }
 function tr(source) {
 	const lang = currentLocale.value;
@@ -616,57 +623,194 @@ var COUNTRIES = {
 	CO: "Colombia",
 	PE: "Peru"
 };
+var regionDisplayCache = /* @__PURE__ */ new Map();
+function countryName(code) {
+	const upper = code.toUpperCase();
+	if (/^[A-Z]{2}$/.test(upper) && typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function") {
+		const loc = currentLocale.value;
+		let display = regionDisplayCache.get(loc);
+		if (display === void 0) {
+			try {
+				display = new Intl.DisplayNames([loc], { type: "region" });
+			} catch {
+				display = null;
+			}
+			regionDisplayCache.set(loc, display);
+		}
+		if (display) try {
+			const resolved = display.of(upper);
+			if (resolved && resolved !== upper) return resolved;
+		} catch {}
+	}
+	return COUNTRIES[upper] ?? code;
+}
 function pathLabel(kind, value) {
 	const x = value == null ? "" : String(value);
 	if (x === "" && kind === "referrer") return tr("Direct");
 	if (x === "") return tr("Unknown");
 	if (kind === "referrer") return x.replace(/^www\./, "");
-	if (kind === "country") return COUNTRIES[x.toUpperCase()] ?? x;
+	if (kind === "country") return countryName(x);
 	return x;
 }
-function spanWindow(sp, now) {
-	const from = new Date(now);
+var dtfCache = /* @__PURE__ */ new Map();
+function resolveTimeZone(timeZone) {
+	const candidate = timeZone ?? (typeof $metrix !== "undefined" ? $metrix.timeZone : void 0);
+	if (candidate) try {
+		new Intl.DateTimeFormat("en-US", { timeZone: candidate });
+		return candidate;
+	} catch {}
+	try {
+		return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+	} catch {
+		return "UTC";
+	}
+}
+function getZoneFormatter(tz) {
+	let fmt = dtfCache.get(tz);
+	if (!fmt) {
+		fmt = new Intl.DateTimeFormat("en-US", {
+			timeZone: tz,
+			hourCycle: "h23",
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			second: "2-digit"
+		});
+		dtfCache.set(tz, fmt);
+	}
+	return fmt;
+}
+function wallParts(ms, timeZone) {
+	const parts = getZoneFormatter(resolveTimeZone(timeZone)).formatToParts(new Date(ms));
+	let year = 0;
+	let month = 0;
+	let day = 0;
+	let hour = 0;
+	let minute = 0;
+	let second = 0;
+	for (const part of parts) if (part.type === "year") year = Number(part.value);
+	else if (part.type === "month") month = Number(part.value);
+	else if (part.type === "day") day = Number(part.value);
+	else if (part.type === "hour") hour = Number(part.value) % 24;
+	else if (part.type === "minute") minute = Number(part.value);
+	else if (part.type === "second") second = Number(part.value);
+	return {
+		year,
+		month,
+		day,
+		hour,
+		minute,
+		second
+	};
+}
+function tzOffsetMs(ms, tz) {
+	const w = wallParts(ms, tz);
+	return Date.UTC(w.year, w.month - 1, w.day, w.hour, w.minute, w.second) - Math.floor(ms / 1e3) * 1e3;
+}
+function zonedToEpoch(year, month, day, hour = 0, minute = 0, second = 0, timeZone) {
+	const tz = resolveTimeZone(timeZone);
+	const approx = Date.UTC(year, month - 1, day, hour, minute, second);
+	return approx - tzOffsetMs(approx - tzOffsetMs(approx, tz), tz);
+}
+function hourStartEpoch(ms, tz) {
+	const w = wallParts(ms, tz);
+	return Math.floor(ms / 1e3) * 1e3 - (w.minute * 60 + w.second) * 1e3;
+}
+function spanWindow(sp, now, timeZone) {
+	const tz = resolveTimeZone(timeZone);
+	const nowMs = now.getTime();
 	const buckets = [];
 	if (sp.hours) {
-		from.setMinutes(0, 0, 0);
-		from.setHours(from.getHours() - (sp.n - 1));
-	} else {
-		from.setHours(0, 0, 0, 0);
-		from.setDate(from.getDate() - (sp.n - 1));
+		const from = hourStartEpoch(nowMs, tz) - (sp.n - 1) * 36e5;
+		for (let i = 0; i < sp.n; i++) buckets.push(new Date(from + i * 36e5));
+		return [
+			from,
+			nowMs,
+			buckets
+		];
 	}
+	const w = wallParts(nowMs, tz);
 	for (let i = 0; i < sp.n; i++) {
-		const bucket = new Date(from);
-		if (sp.hours) bucket.setHours(from.getHours() + i);
-		else bucket.setDate(from.getDate() + i);
-		buckets.push(bucket);
+		const cal = new Date(Date.UTC(w.year, w.month - 1, w.day - (sp.n - 1) + i));
+		buckets.push(new Date(zonedToEpoch(cal.getUTCFullYear(), cal.getUTCMonth() + 1, cal.getUTCDate(), 0, 0, 0, tz)));
 	}
 	return [
-		from.getTime(),
-		now.getTime(),
+		buckets[0]?.getTime() ?? nowMs,
+		nowMs,
 		buckets
 	];
 }
-function parseTime(raw) {
+var EXPLICIT_TZ_RE = /(?:[zZ]|[+-]\d{2}:?\d{2})$/;
+var WALL_DATETIME_RE = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/;
+var DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+function parseTime(raw, timeZone) {
 	if (raw == null) return null;
-	if (typeof raw === "number") return new Date(raw);
+	if (typeof raw === "number") return Number.isFinite(raw) ? new Date(raw) : null;
 	const s = String(raw).trim();
-	const parsed = new Date(s);
-	if (!Number.isNaN(parsed.getTime()) && (s.includes("T") || s.includes("Z"))) return parsed;
-	const wall = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
-	if (wall) return new Date(+wall[1], +wall[2] - 1, +wall[3], +wall[4], +wall[5], +(wall[6] || 0));
-	const dateOnly = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-	if (dateOnly) return new Date(+dateOnly[1], +dateOnly[2] - 1, +dateOnly[3]);
-	return null;
+	if (!s) return null;
+	if (EXPLICIT_TZ_RE.test(s)) {
+		const parsed = new Date(s);
+		return Number.isNaN(parsed.getTime()) ? null : parsed;
+	}
+	const wall = s.match(WALL_DATETIME_RE);
+	if (wall) return new Date(zonedToEpoch(+wall[1], +wall[2], +wall[3], +wall[4], +wall[5], +(wall[6] || 0), timeZone));
+	const dateOnly = s.match(DATE_ONLY_RE);
+	if (dateOnly) return new Date(zonedToEpoch(+dateOnly[1], +dateOnly[2], +dateOnly[3], 0, 0, 0, timeZone));
+	const fallback = new Date(s);
+	return Number.isNaN(fallback.getTime()) ? null : fallback;
 }
-function bucketize(points, buckets, hours) {
+function bucketize(points, buckets, hours, timeZone) {
+	const tz = resolveTimeZone(timeZone);
 	const out = Array.from({ length: buckets.length }, () => 0);
-	const key = (d) => hours ? `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}-${d.getHours()}` : `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-	const idx = new Map(buckets.map((bucket, i) => [key(bucket), i]));
+	if (hours) {
+		const byEpoch = /* @__PURE__ */ new Map();
+		const byWall = /* @__PURE__ */ new Map();
+		buckets.forEach((bucket, i) => {
+			const ms = bucket.getTime();
+			byEpoch.set(hourStartEpoch(ms, tz), i);
+			const w = wallParts(ms, tz);
+			const wk = `${w.year}-${w.month}-${w.day}-${w.hour}`;
+			const slots = byWall.get(wk);
+			if (slots) slots.push(i);
+			else byWall.set(wk, [i]);
+		});
+		const wallSeen = /* @__PURE__ */ new Map();
+		for (const point of points ?? []) {
+			const val = Number(point.y) || 0;
+			if (typeof point.x === "string") {
+				const s = point.x.trim();
+				const wall = !EXPLICIT_TZ_RE.test(s) ? s.match(WALL_DATETIME_RE) : null;
+				if (wall) {
+					const wk = `${+wall[1]}-${+wall[2]}-${+wall[3]}-${+wall[4]}`;
+					const slots = byWall.get(wk);
+					if (slots) {
+						const used = wallSeen.get(wk) ?? 0;
+						const slot = slots[Math.min(used, slots.length - 1)];
+						wallSeen.set(wk, used + 1);
+						out[slot] += val;
+						continue;
+					}
+				}
+			}
+			const time = parseTime(point.x, tz);
+			if (!time) continue;
+			const idx = byEpoch.get(hourStartEpoch(time.getTime(), tz));
+			if (idx !== void 0) out[idx] += val;
+		}
+		return out;
+	}
+	const dayKey = (ms) => {
+		const w = wallParts(ms, tz);
+		return `${w.year}-${w.month}-${w.day}`;
+	};
+	const byDay = new Map(buckets.map((bucket, i) => [dayKey(bucket.getTime()), i]));
 	for (const point of points ?? []) {
-		const time = parseTime(point.x);
+		const time = parseTime(point.x, tz);
 		if (!time) continue;
-		const i = idx.get(key(time));
-		if (i !== void 0) out[i] += Number(point.y) || 0;
+		const idx = byDay.get(dayKey(time.getTime()));
+		if (idx !== void 0) out[idx] += Number(point.y) || 0;
 	}
 	return out;
 }
@@ -754,6 +898,29 @@ function resetAlert() {
 var sameIDs = (a, b) => JSON.stringify(a.slice().sort()) === JSON.stringify(b.slice().sort());
 var notifyDraft = signal(String(cfg.value.notifyThreshold));
 var notifyError = signal("");
+var isLinux = () => typeof $metrix !== "undefined" && $metrix.platform === "linux";
+function addDefaultScheme(s) {
+	if (s.includes("://")) return s;
+	if (/^(?:[^/:?#]+(?::\d+)?|\[[^\]]+\](?::\d+)?)(?:[/?#]|$)/.test(s)) return `https://${s}`;
+	return s;
+}
+function parseSafeHttpURL(raw) {
+	if (!raw) return null;
+	let u;
+	try {
+		u = new URL(raw);
+	} catch {
+		return null;
+	}
+	if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+	if (u.username || u.password) return null;
+	return u;
+}
+function openExternalURL(url) {
+	const safe = parseSafeHttpURL(url);
+	if (!safe) return;
+	$metrix.openURL(safe.toString());
+}
 function patchCfg(patch) {
 	const old = cfg.value;
 	const next = {
@@ -763,6 +930,7 @@ function patchCfg(patch) {
 	if (old.notifyEnabled !== next.notifyEnabled || old.notchSpikeAlert !== next.notchSpikeAlert || old.notifyThreshold !== next.notifyThreshold || !sameIDs(old.hidden, next.hidden)) resetAlert();
 	cfg.value = next;
 	saveCfg();
+	if (old.trayStyle !== "sparkline" && next.trayStyle === "sparkline" && canTrayContent.value && configured() && sites.value.length > 0 && sparkline24h.value.length < 2) launch(refreshHourly24h());
 }
 function saveThreshold(value = notifyDraft.value) {
 	notifyDraft.value = String(value);
@@ -805,7 +973,13 @@ function initCapabilities() {
 		capsInit = Promise.resolve();
 		return capsInit;
 	}
-	const probe = (name) => $metrix.caniuse?.(name).catch(() => false) ?? Promise.resolve(false);
+	const probe = async (name) => {
+		try {
+			return Boolean(await $metrix.caniuse?.(name));
+		} catch {
+			return false;
+		}
+	};
 	capsInit = Promise.all([
 		probe("render.tray.content"),
 		probe("render.tray.content.icon"),
@@ -831,29 +1005,56 @@ function openHostSettings() {
 var gen = 0;
 var refreshController = null;
 var detailController = null;
+var activeController = null;
+var spikeController = null;
+var hourlyController = null;
 var activeRequest = null;
+var activeTimers = /* @__PURE__ */ new Set();
 var rangeCache = /* @__PURE__ */ new Map();
+function scheduleTimeout(fn, ms) {
+	const id = setTimeout(() => {
+		activeTimers.delete(id);
+		fn();
+	}, ms);
+	activeTimers.add(id);
+	return id;
+}
+function clearManagedTimeout(id) {
+	activeTimers.delete(id);
+	clearTimeout(id);
+}
 var currentGen = () => gen;
 function configured() {
 	const username = envRef.inputs?.username;
 	return Boolean(optionalSecret("apiKey").trim() || String(typeof username === "string" ? username : "").trim() && optionalSecret("password"));
 }
 function abortRequests() {
+	for (const id of activeTimers) clearTimeout(id);
+	activeTimers.clear();
 	if (refreshController) refreshController.abort();
 	if (detailController) detailController.abort();
+	if (activeController) activeController.abort();
+	if (spikeController) spikeController.abort();
+	if (hourlyController) hourlyController.abort();
 	refreshController = null;
 	detailController = null;
+	activeController = null;
+	spikeController = null;
+	hourlyController = null;
+	activeRequest = null;
+}
+function stop() {
+	gen++;
+	capsInit = null;
+	abortRequests();
+	loading.value = 0;
 }
 function normalizeEndpoint(raw) {
 	let s = (typeof raw === "string" ? raw : "").trim().replace(/\/+$/, "");
 	if (!s) s = "api.umami.is";
-	if (!s.includes("://")) s = `https://${s}`;
-	let u;
-	try {
-		u = new URL(s);
-	} catch {
-		return s;
-	}
+	s = addDefaultScheme(s);
+	const u = parseSafeHttpURL(s);
+	if (!u) return "";
 	if (u.hostname === "cloud.umami.is") return "https://api.umami.is/v1";
 	if (u.hostname === "api.umami.is" && (u.pathname === "" || u.pathname === "/")) u.pathname = "/v1";
 	else if (u.hostname !== "api.umami.is" && (u.pathname === "" || u.pathname === "/")) u.pathname = "/api";
@@ -894,12 +1095,8 @@ function initEndpoints(env) {
 			page.value = configured() ? "sites" : "settings";
 		});
 	}
-	try {
-		const u = new URL(base);
-		siteBase = u.hostname === "api.umami.is" ? "https://cloud.umami.is" : u.origin + u.pathname.replace(/\/api(\/v\d+)?\/?$/, "");
-	} catch {
-		siteBase = "";
-	}
+	const safeBase = parseSafeHttpURL(base);
+	siteBase = safeBase ? safeBase.hostname === "api.umami.is" ? "https://cloud.umami.is" : safeBase.origin + safeBase.pathname.replace(/\/api(\/v\d+)?\/?$/, "") : "";
 }
 function redactError(error, account) {
 	let out = error instanceof Error ? error.message : String(error);
@@ -915,11 +1112,15 @@ function redactError(error, account) {
 async function login(account, signal) {
 	if (account.token) return account.token;
 	if (account.login) return account.login;
-	if (new URL(account.base).hostname === "api.umami.is") throw new Error(tr("Umami Cloud requires an API key."));
+	const baseUrl = parseSafeHttpURL(account.base);
+	if (!baseUrl) throw new Error(tr("Invalid API endpoint URL."));
+	if (baseUrl.hostname === "api.umami.is") throw new Error(tr("Umami Cloud requires an API key."));
+	const loginUrl = parseSafeHttpURL(`${account.base}/auth/login`);
+	if (!loginUrl) throw new Error(tr("Invalid API endpoint URL."));
 	account.login = (async () => {
 		let res;
 		try {
-			res = await fetch(`${account.base}/auth/login`, {
+			res = await fetch(loginUrl.toString(), {
 				method: "POST",
 				signal,
 				headers: {
@@ -957,7 +1158,8 @@ async function login(account, signal) {
 async function api(path, query, signal) {
 	const account = session;
 	if (!account) throw new Error(tr("Could not reach the server."));
-	const u = new URL(account.base + path);
+	const u = parseSafeHttpURL(account.base + path);
+	if (!u) throw new Error(tr("Invalid API endpoint URL."));
 	for (const [k, v] of Object.entries(query)) u.searchParams.set(k, String(v));
 	let token = account.key || await login(account, signal);
 	const request = async () => {
@@ -1087,7 +1289,7 @@ async function apiMetrics(id, kind, from, to, limit, signal) {
 }
 function dashboardURL(id) {
 	if (!siteBase) return "";
-	return `${siteBase.replace(/\/+$/, "")}/websites/${encodeURIComponent(id)}`;
+	return parseSafeHttpURL(`${siteBase.replace(/\/+$/, "")}/websites/${encodeURIComponent(id)}`)?.toString() ?? "";
 }
 function emptySite(w) {
 	return {
@@ -1212,16 +1414,37 @@ var sparkline24h = computed(() => {
 });
 async function hourlyVisitors(signal) {
 	const result = /* @__PURE__ */ new Map();
-	const [from, to, buckets] = spanWindow(SPANS[0], /* @__PURE__ */ new Date());
+	const [from, to, hourBuckets] = spanWindow(SPANS[0], /* @__PURE__ */ new Date(), $metrix.timeZone);
 	await Promise.all(sites.value.map(async (site) => {
 		if (cfg.value.range === 0) {
 			if (site.seriesAvailable) result.set(site.id, site.visitors);
 		} else if (canTrayContent.value && cfg.value.trayStyle === "sparkline") {
 			const series = await apiSeries(site.id, from, to, "hour", $metrix.timeZone, signal).catch(() => null);
-			if (series) result.set(site.id, bucketize(series[1], buckets, true));
+			if (series) result.set(site.id, bucketize(series[1], hourBuckets, true, $metrix.timeZone));
 		}
 	}));
 	return result;
+}
+async function refreshHourly24h() {
+	if (!configured() || !session || sites.value.length === 0) return;
+	if (hourlyController) hourlyController.abort();
+	const ctrl = new AbortController();
+	hourlyController = ctrl;
+	const g = gen;
+	const timer = scheduleTimeout(() => ctrl.abort(), 12e3);
+	try {
+		const hourly = await hourlyVisitors(ctrl.signal);
+		if (g !== gen || hourlyController !== ctrl) return;
+		if (hourly.size > 0) {
+			const merged = new Map(hourlyBySite.value);
+			for (const [id, series] of hourly) merged.set(id, series);
+			hourlyBySite.value = merged;
+			$metrix.invalidate();
+		}
+	} catch {} finally {
+		clearManagedTimeout(timer);
+		if (hourlyController === ctrl) hourlyController = null;
+	}
 }
 var liveTotal = computed(() => {
 	if (!visible.value.length) return null;
@@ -1242,7 +1465,7 @@ function alertBatch(g, revision, list) {
 }
 function evaluateAlert(batchInfo, results) {
 	const wantNotif = cfg.value.notifyEnabled;
-	const wantNotch = cfg.value.notchSpikeAlert && canNotchActivity.value;
+	const wantNotch = !isLinux() && cfg.value.notchSpikeAlert && canNotchActivity.value;
 	if (batchInfo.g !== gen || batchInfo.revision !== alertRevision || !wantNotif && !wantNotch || !sameIDs(batchInfo.ids, sites.value.map((s) => s.id)) || !batchInfo.visible.length) return;
 	let total = 0;
 	let topId = batchInfo.visible[0];
@@ -1267,7 +1490,7 @@ function evaluateAlert(batchInfo, results) {
 	if (alertLatched) return;
 	alertLatched = true;
 	if (wantNotif && typeof Notification === "function") {
-		const body = fill(tr("Above {threshold} across {n} visible websites."), {
+		const body = fill(tr(batchInfo.visible.length === 1 ? "Above {threshold} across 1 visible website." : "Above {threshold} across {n} visible websites."), {
 			threshold: cfg.value.notifyThreshold,
 			n: batchInfo.visible.length
 		});
@@ -1293,18 +1516,23 @@ function evaluateAlert(batchInfo, results) {
 		};
 		$metrix.invalidate();
 		if (topSite && !topSite.pages) {
-			const [from, to] = spanWindow(SPANS[0], /* @__PURE__ */ new Date());
+			const [from, to] = spanWindow(SPANS[0], /* @__PURE__ */ new Date(), $metrix.timeZone);
+			if (spikeController) spikeController.abort();
 			const ctrl = new AbortController();
-			const t = setTimeout(() => ctrl.abort(), 8e3);
+			spikeController = ctrl;
+			const t = scheduleTimeout(() => ctrl.abort(), 8e3);
 			apiMetrics(topSite.id, "path", from, to, 1, ctrl.signal).then((rows) => {
-				if (activeSpike.value?.id === spikeId && rows[0]?.x) {
+				if (batchInfo.g === gen && activeSpike.value?.id === spikeId && rows[0]?.x) {
 					activeSpike.value = {
 						...activeSpike.value,
 						topPage: rows[0].x
 					};
 					$metrix.invalidate();
 				}
-			}).catch(() => {}).finally(() => clearTimeout(t));
+			}).catch(() => {}).finally(() => {
+				clearManagedTimeout(t);
+				if (spikeController === ctrl) spikeController = null;
+			});
 		}
 		if (cfg.value.notchSpikeExpand && canNotchSetState.value) $metrix.notch?.setState("expanded", { durationMs: 8e3 }).catch(() => {});
 	}
@@ -1315,14 +1543,14 @@ async function refresh(knownSites = false) {
 	const controller = new AbortController();
 	refreshController = controller;
 	const signal = controller.signal;
-	const timer = setTimeout(() => controller.abort(new Error(tr("The request timed out."))), 12e3);
+	const timer = scheduleTimeout(() => controller.abort(new Error(tr("The request timed out."))), 12e3);
 	const account = session;
 	account.retries = /* @__PURE__ */ new Map();
 	activeRequest = null;
 	const g = ++gen;
 	let revision = alertRevision;
 	const sp = SPANS[cfg.value.range];
-	const [from, to, bks] = spanWindow(sp, /* @__PURE__ */ new Date());
+	const [from, to, bks] = spanWindow(sp, /* @__PURE__ */ new Date(), $metrix.timeZone);
 	batch(() => {
 		buckets.value = bks;
 		loading.value = 1;
@@ -1346,14 +1574,19 @@ async function refresh(knownSites = false) {
 		evaluateAlert(batchAlert, results);
 		const hourly = await hourlyVisitors(signal);
 		if (g === gen) {
-			hourlyBySite.value = hourly;
-			if (!listErr.value && sites.value.every((s) => !s.err && !s.detailErr)) loadedAt.value = Date.now();
+			if (hourly.size > 0) {
+				const merged = new Map(hourlyBySite.value);
+				for (const [id, series] of hourly) merged.set(id, series);
+				hourlyBySite.value = merged;
+			}
+			if (!listErr.value) loadedAt.value = Date.now();
 			cacheRange();
 		}
 	} catch (e) {
 		if (g === gen) listErr.value = redactError(e, account);
 	} finally {
-		clearTimeout(timer);
+		clearManagedTimeout(timer);
+		if (refreshController === controller) refreshController = null;
 		if (g === gen) {
 			loading.value--;
 			$metrix.invalidate();
@@ -1401,8 +1634,8 @@ async function loadSite(g, id, sp, from, to, bks, signal) {
 	s.seriesAvailable = series.status === "fulfilled";
 	if (stats.status === "fulfilled") [s.cur, s.prev] = stats.value;
 	if (series.status === "fulfilled") {
-		s.views = bucketize(series.value[0], bks, sp.hours);
-		s.visitors = bucketize(series.value[1], bks, sp.hours);
+		s.views = bucketize(series.value[0], bks, sp.hours, $metrix.timeZone);
+		s.visitors = bucketize(series.value[1], bks, sp.hours, $metrix.timeZone);
 	}
 	s.active = active.status === "fulfilled" ? active.value : null;
 	s.loaded = true;
@@ -1420,11 +1653,13 @@ async function refreshActive() {
 	const g = gen;
 	const current = sites.value.slice();
 	const batchInfo = alertBatch(g, alertRevision, current);
+	if (activeController) activeController.abort();
 	const controller = new AbortController();
-	const timer = setTimeout(() => controller.abort(), 12e3);
-	activeRequest = (async () => {
+	activeController = controller;
+	const timer = scheduleTimeout(() => controller.abort(), 12e3);
+	const task = (async () => {
 		const counts = await Promise.all(current.map((s) => apiActive(s.id, controller.signal).catch(() => null)));
-		if (g !== gen) return;
+		if (g !== gen || controller.signal.aborted) return;
 		current.forEach((s, i) => {
 			s.active = counts[i];
 		});
@@ -1435,11 +1670,13 @@ async function refreshActive() {
 		})));
 		$metrix.invalidate();
 	})();
+	activeRequest = task;
 	try {
-		await activeRequest;
+		await task;
 	} finally {
-		clearTimeout(timer);
-		if (g === gen) activeRequest = null;
+		clearManagedTimeout(timer);
+		if (activeController === controller) activeController = null;
+		if (activeRequest === task) activeRequest = null;
 	}
 }
 function openSite(id) {
@@ -1459,7 +1696,7 @@ async function loadDetail(parentSignal) {
 	s.detailErr = null;
 	sites.value = sites.value.slice();
 	const sp = SPANS[cfg.value.range];
-	const [from, to] = spanWindow(sp, /* @__PURE__ */ new Date());
+	const [from, to] = spanWindow(sp, /* @__PURE__ */ new Date(), $metrix.timeZone);
 	if (detailController) detailController.abort();
 	const controller = new AbortController();
 	detailController = controller;
@@ -1469,7 +1706,7 @@ async function loadDetail(parentSignal) {
 	}, { once: true });
 	const abort = () => controller.abort();
 	if (parentSignal) parentSignal.addEventListener("abort", abort, { once: true });
-	const timer = setTimeout(() => controller.abort(new Error(tr("The request timed out."))), 12e3);
+	const timer = scheduleTimeout(() => controller.abort(new Error(tr("The request timed out."))), 12e3);
 	loading.value++;
 	$metrix.invalidate();
 	const [pages, referrers, countries] = await Promise.allSettled([
@@ -1477,11 +1714,13 @@ async function loadDetail(parentSignal) {
 		apiMetrics(s.id, "referrer", from, to, 6, controller.signal),
 		apiMetrics(s.id, "country", from, to, 6, controller.signal)
 	]);
-	clearTimeout(timer);
+	clearManagedTimeout(timer);
 	if (parentSignal) parentSignal.removeEventListener("abort", abort);
+	const superseded = detailController !== controller;
+	if (!superseded) detailController = null;
 	if (g === gen) loading.value--;
 	const cur = siteById(s.id);
-	if (!cur || g !== gen || cur.detailRequest !== controller || detailController !== controller) return;
+	if (!cur || g !== gen || cur.detailRequest !== controller || superseded || controller.signal.aborted) return;
 	if (pages.status === "fulfilled") cur.pages = pages.value;
 	if (referrers.status === "fulfilled") cur.referrers = referrers.value;
 	if (countries.status === "fulfilled") cur.countries = countries.value;
@@ -1602,6 +1841,7 @@ function C(type, props, ...children) {
 		const value = props?.[key];
 		if (value === null || value === void 0) continue;
 		if (key === "key") {
+			scalar.key = value;
 			scalar.xkey = value;
 			continue;
 		}
@@ -1650,7 +1890,7 @@ function domToTree(el, usedProps) {
 		props[prop] = value;
 	}
 	for (const attr of el.attributes) {
-		if (attr.name === "xtype" || attr.name === "xprops" || attr.name in props) continue;
+		if (attr.name === "xtype" || attr.name === "xprops" || attr.name === "key" || attr.name in props) continue;
 		if (attr.name === "xkey") {
 			key = attr.value;
 			continue;
@@ -1697,7 +1937,7 @@ function renderRootChildren(vnode) {
 	return children;
 }
 // src/icons.ts
-var BRAND = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 428 389.11\"><g data-name=\"Layer 2\"><g data-name=\"Layer 4\"><circle cx=\"214.15\" cy=\"181\" r=\"171\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"20\"></circle><path fill=\"currentColor\" d=\"M413 134.11H15.29a15 15 0 0 0-15 15v15.3C.12 168 0 171.52 0 175.11c0 118.19 95.81 214 214 214 116.4 0 211.1-92.94 213.93-208.67 0-.44.07-.88.07-1.33v-30a15 15 0 0 0-15-15\"></path></g></g></svg>";
+var BRAND = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 428 389.11\"><circle cx=\"214.15\" cy=\"181\" r=\"171\" fill=\"none\" stroke=\"currentColor\" stroke-miterlimit=\"10\" stroke-width=\"20\"></circle><path fill=\"currentColor\" d=\"M413 134.11H15.29a15 15 0 0 0-15 15v15.3C.12 168 0 171.52 0 175.11c0 118.19 95.81 214 214 214 116.4 0 211.1-92.94 213.93-208.67 0-.44.07-.88.07-1.33v-30a15 15 0 0 0-15-15\"></path></svg>";
 var ICON = {
 	refresh: "ri:refresh-line",
 	settings: "ri:settings-3-line",
@@ -1709,12 +1949,43 @@ var ICON = {
 	grip: "ri:draggable"
 };
 // src/views.ts
-var appearance = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
-var dark = signal(Boolean(appearance?.matches));
-appearance?.addEventListener?.("change", () => {
-	dark.value = appearance.matches;
-	$metrix.invalidate();
-});
+var dark = signal(false);
+var reducedMotion = signal(false);
+var appearanceQuery = null;
+var motionQuery = null;
+var onAppearanceChange = null;
+var onMotionChange = null;
+function initViews() {
+	const match = globalThis.matchMedia;
+	if (typeof match !== "function") return;
+	if (!appearanceQuery) {
+		appearanceQuery = match("(prefers-color-scheme: dark)");
+		dark.value = Boolean(appearanceQuery?.matches);
+		onAppearanceChange = () => {
+			dark.value = Boolean(appearanceQuery?.matches);
+			if (typeof $metrix !== "undefined") $metrix.invalidate();
+		};
+		appearanceQuery?.addEventListener?.("change", onAppearanceChange);
+	}
+	if (!motionQuery) {
+		motionQuery = match("(prefers-reduced-motion: reduce)");
+		reducedMotion.value = Boolean(motionQuery?.matches);
+		onMotionChange = () => {
+			reducedMotion.value = Boolean(motionQuery?.matches);
+			if (typeof $metrix !== "undefined") $metrix.invalidate();
+		};
+		motionQuery?.addEventListener?.("change", onMotionChange);
+	}
+}
+function disposeViews() {
+	if (appearanceQuery && onAppearanceChange) appearanceQuery.removeEventListener?.("change", onAppearanceChange);
+	if (motionQuery && onMotionChange) motionQuery.removeEventListener?.("change", onMotionChange);
+	appearanceQuery = null;
+	motionQuery = null;
+	onAppearanceChange = null;
+	onMotionChange = null;
+}
+initViews();
 var K = {
 	get canvas() {
 		return dark.value ? "#0b0b0c" : "#fafafa";
@@ -1750,11 +2021,27 @@ var K = {
 		return dark.value ? "#ededed" : "#1b1b21";
 	}
 };
+var NOTCH = {
+	text: "#ffffff",
+	muted: "#a1a1aa",
+	up: "#62d7ad",
+	down: "#ff8b80",
+	accent: "#5ca7ff",
+	surface: "#ffffff14",
+	hover: "#ffffff1f",
+	press: "#ffffff33"
+};
 var divider = () => C("Box", {
 	height: 1,
 	shrink: 0,
 	background: K.line,
 	fillWidth: true
+});
+var verticalDivider = () => C("Box", {
+	width: 1,
+	shrink: 0,
+	background: K.line,
+	fillHeight: true
 });
 var digits = {
 	fontFeatures: "tnum",
@@ -1766,6 +2053,11 @@ var ellipsis = {
 	shrink: 1
 };
 var PRODUCT = "Umami";
+function yDomainOf(...lists) {
+	let max = 0;
+	for (const list of lists) for (const v of list) if (Number.isFinite(v) && v > max) max = v;
+	return [0, Math.max(1, max) * 1.08];
+}
 var GUT = 16;
 var PANEL_W = 380;
 var TX = (text, props) => C("Text", props ?? {}, String(text));
@@ -1805,7 +2097,8 @@ function Sparkline({ values, label, selected }) {
 		height: 20,
 		shrink: 0,
 		strokeWidth: 1.25,
-		label,
+		yDomain: yDomainOf(values),
+		label: label || tr("Visitors"),
 		series: [{
 			name: tr("Visitors"),
 			color: selected ? K.accent : K.muted,
@@ -1821,7 +2114,7 @@ function Sparkline({ values, label, selected }) {
 	});
 }
 function IconButton(props) {
-	const icon = props.busy ? C("Icon", {
+	const icon = props.busy && !reducedMotion.value ? C("Icon", {
 		name: props.name,
 		fontSize: 15,
 		width: 15,
@@ -1870,10 +2163,7 @@ function TextButton(props) {
 		name: props.icon,
 		size: 14
 	}));
-	kids.push(TX(props.label, {
-		...ellipsis,
-		tooltip: props.label
-	}));
+	kids.push(TX(props.label, ellipsis));
 	if (props.icon && !props.iconFirst) kids.push(C(IconEl, {
 		name: props.icon,
 		size: 12
@@ -2080,7 +2370,7 @@ function Headline(props) {
 		fontSize: value.length > 7 ? 27 : 37,
 		letterSpacing: -1,
 		fontWeight: 500,
-		tooltip: available ? String(primary.cur) : void 0
+		tooltip: available && value !== String(primary.cur) ? String(primary.cur) : void 0
 	}), available ? C(Delta, {
 		cur: primary.cur,
 		prev: primary.prev,
@@ -2095,7 +2385,7 @@ function Headline(props) {
 	}), pending ? skeleton(42, 13) : TX(available ? secondary.value : "—", {
 		...digits,
 		fontWeight: 500,
-		tooltip: available ? String(secondary.cur) : void 0
+		tooltip: available && secondary.value !== String(secondary.cur) ? String(secondary.cur) : void 0
 	}))));
 }
 function plot() {
@@ -2105,6 +2395,7 @@ function plot() {
 		minWidth: 0,
 		xKind: "time",
 		hover: true,
+		appear: !reducedMotion.value,
 		focusRingColor: K.accent,
 		axes: {
 			x: true,
@@ -2116,7 +2407,7 @@ function plot() {
 		yTicks: 3,
 		theme: {
 			gridColor: K.line,
-			appearDuration: 200
+			appearDuration: reducedMotion.value ? 0 : 200
 		}
 	};
 }
@@ -2220,7 +2511,7 @@ function Summary() {
 		...plot(),
 		type: "area",
 		strokeWidth: 1.8,
-		yDomain: [0, Math.max(1, ...visitors) * 1.08],
+		yDomain: yDomainOf(visitors),
 		label: fill(tr("Visitors · {range}"), { range: tr(SPANS[cfg.value.range].long) }),
 		series: [{
 			name: tr("Visitors"),
@@ -2240,7 +2531,9 @@ var selectedId = signal("");
 function SiteRow({ s, selected }) {
 	const cur = s.cur.visitors ?? 0;
 	const prev = s.prev.visitors ?? 0;
-	const title = s.domain && s.domain !== s.name ? s.name + " · " + s.domain : s.name;
+	const displayName = s.name || s.domain;
+	const title = s.domain && s.domain !== s.name ? s.name + " · " + s.domain : displayName;
+	const curText = count(cur);
 	return C("Row", {
 		key: s.id,
 		focusRingColor: K.accent,
@@ -2249,8 +2542,8 @@ function SiteRow({ s, selected }) {
 		gap: 7,
 		radius: 6,
 		alignItems: "center",
-		label: s.name,
-		tooltip: title,
+		label: displayName,
+		tooltip: title !== displayName ? title : void 0,
 		cursor: "pointer",
 		textColor: K.text,
 		background: selected ? dark.value ? "#222226" : "#eaeaf0" : K.canvas,
@@ -2264,11 +2557,10 @@ function SiteRow({ s, selected }) {
 		name: "ri:global-line",
 		size: 14,
 		color: selected ? K.accent : K.muted
-	}), TX(s.name || s.domain, {
+	}), TX(displayName, {
 		...ellipsis,
 		grow: 1,
-		fontWeight: 500,
-		tooltip: title
+		fontWeight: 500
 	}), C("Row", {
 		width: 42,
 		shrink: 0,
@@ -2286,17 +2578,17 @@ function SiteRow({ s, selected }) {
 		tip: s.err
 	})) : C(Sparkline, {
 		values: s.visitors,
-		label: s.name,
+		label: displayName,
 		selected
 	}), C("Column", {
 		width: 54,
 		shrink: 0,
 		alignItems: "end"
-	}, !s.loaded ? skeleton(36, 10) : TX(s.statsAvailable ? count(cur) : "—", {
+	}, !s.loaded ? skeleton(36, 10) : TX(s.statsAvailable ? curText : "—", {
 		...digits,
 		fontSize: 12,
 		fontWeight: 500,
-		tooltip: s.statsAvailable ? String(cur) : void 0
+		tooltip: s.statsAvailable && curText !== String(cur) ? String(cur) : void 0
 	})), C("Column", {
 		width: 56,
 		shrink: 0,
@@ -2333,8 +2625,7 @@ function SiteFooter({ site }) {
 		textColor: K.muted
 	}, TX(site.domain || site.name, {
 		...ellipsis,
-		grow: 1,
-		tooltip: site.domain || site.name
+		grow: 1
 	}), C("ButtonBase", {
 		key: "view-details",
 		focusRingColor: K.accent,
@@ -2420,9 +2711,9 @@ function ListBody() {
 		size: 14,
 		color: K.down
 	}), TX(listErr.value, {
-		...ellipsis,
 		grow: 1,
-		tooltip: listErr.value,
+		minWidth: 0,
+		shrink: 1,
 		fontSize: 12,
 		textColor: K.muted
 	}), retryButton()) : null;
@@ -2484,7 +2775,7 @@ function ListBody() {
 		width: 332,
 		shrink: 0,
 		minHeight: 0
-	}, C(Summary)), C("Divider", { orientation: "vertical" }), list)];
+	}, C(Summary)), verticalDivider(), list)];
 	return [
 		errBanner,
 		C(Summary),
@@ -2602,6 +2893,7 @@ function DetailChart(props) {
 		...plot(),
 		barGap: .22,
 		barRadius: 1.5,
+		yDomain: yDomainOf(s.views, s.visitors),
 		label: tr(SPANS[cfg.value.range].hours ? "Visitors and views by hour" : "Visitors and views by day"),
 		series: [{
 			name: tr("Views"),
@@ -2653,11 +2945,13 @@ function Breakdown(props) {
 	}) : rows.map((m, i) => {
 		const top = Math.max(Number(rows[0].y) || 0, 1);
 		const share = Math.max(0, Math.min(100, (Number(m.y) || 0) / top * 100));
+		const label = pathLabel(props.kind, m.x);
+		const raw = String(m.x ?? "");
+		const tip = props.kind === "country" && raw && label !== raw ? `${label} (${raw.toUpperCase()})` : label.length > 28 ? label : void 0;
 		return C("Box", {
-			key: i,
+			key: `${props.k}-${i}`,
 			height: 36,
-			radius: 6,
-			hover: { background: K.hover }
+			radius: 6
 		}, C("Box", {
 			absolute: true,
 			height: 2,
@@ -2678,12 +2972,12 @@ function Breakdown(props) {
 			gap: 8,
 			alignItems: "center",
 			fontSize: 12
-		}, TX(pathLabel(props.kind, m.x), {
+		}, TX(label, {
 			singleLine: true,
 			minWidth: 0,
 			grow: 1,
 			shrink: 1,
-			tooltip: String(m.x)
+			...tip ? { tooltip: tip } : {}
 		}), TX(count(m.y), {
 			fontFeatures: "tnum",
 			fontWeight: 500,
@@ -2701,7 +2995,11 @@ function AlertRow(props) {
 		name: ICON.alert,
 		size: 14,
 		color: K.down
-	}), TX(props.err, { grow: 1 })) : null;
+	}), TX(props.err, {
+		grow: 1,
+		minWidth: 0,
+		shrink: 1
+	}), retryButton(props.retryKey ?? "retry-detail")) : null;
 }
 var BREAKDOWNS = [
 	{
@@ -2725,10 +3023,7 @@ var BREAKDOWNS = [
 ];
 function SitePage() {
 	const s = openSiteData.value;
-	if (!s) {
-		back();
-		return null;
-	}
+	if (!s) return C(ListPage);
 	const url = dashboardURL(s.id);
 	const g = currentGen();
 	return [
@@ -2749,7 +3044,7 @@ function SitePage() {
 			label: tr("Open in Umami"),
 			icon: ICON.external,
 			tip: url,
-			onClick: () => $metrix.openURL(url)
+			onClick: () => openExternalURL(url)
 		}) : null),
 		C("Scroll", {
 			key: `detail-${s.id}`,
@@ -2781,7 +3076,10 @@ function SitePage() {
 			singleLine: true,
 			minWidth: 0,
 			shrink: 1
-		}) : null), C(AlertRow, { err: s.err }), ...isWideWindow.value ? [C("Row", {
+		}) : null), C(AlertRow, {
+			err: s.err,
+			retryKey: "retry-site"
+		}), ...isWideWindow.value ? [C("Row", {
 			gap: 20,
 			alignItems: "start",
 			fillWidth: true
@@ -2793,7 +3091,10 @@ function SitePage() {
 			width: 280,
 			shrink: 0,
 			gap: 18
-		}, C(AlertRow, { err: s.detailErr }), ...BREAKDOWNS.map((b) => C(Breakdown, {
+		}, C(AlertRow, {
+			err: s.detailErr,
+			retryKey: "retry-detail"
+		}), ...BREAKDOWNS.map((b) => C(Breakdown, {
 			k: b.k,
 			title: tr(b.title),
 			unit: tr(b.unit),
@@ -2850,7 +3151,6 @@ function settingSwitch(props) {
 		radius: 10,
 		cursor: "pointer",
 		focusRingColor: K.accent,
-		tooltip: props.label,
 		background: props.value ? K.accent : dark.value ? "#686872" : "#868690",
 		hover: { opacity: .86 },
 		pressed: { opacity: .7 }
@@ -2983,7 +3283,7 @@ function SettingsPage() {
 			value: cfg.value.notifyEnabled,
 			onChange: (value) => patchCfg({ notifyEnabled: value })
 		})),
-		canNotchActivity.value ? C("Row", {
+		!isLinux() && canNotchActivity.value ? C("Row", {
 			gap: 8,
 			alignItems: "center"
 		}, TX(tr("Notch spike alert"), {
@@ -2996,7 +3296,7 @@ function SettingsPage() {
 			value: cfg.value.notchSpikeAlert,
 			onChange: (value) => patchCfg({ notchSpikeAlert: value })
 		})) : null,
-		canNotchActivity.value && cfg.value.notchSpikeAlert && canNotchSetState.value ? C("Row", {
+		!isLinux() && canNotchActivity.value && cfg.value.notchSpikeAlert && canNotchSetState.value ? C("Row", {
 			gap: 8,
 			alignItems: "center"
 		}, TX(tr("Auto-expand Notch on spike"), {
@@ -3169,9 +3469,6 @@ function panelTree() {
 				"CmdOrCtrl+4": () => {
 					if (configured()) setRange(3);
 				},
-				"CmdOrCtrl+,": () => {
-					if (configured()) page.value = "settings";
-				},
 				Escape: () => {
 					if (configured() && page.value !== "sites") back();
 				}
@@ -3263,6 +3560,8 @@ function widgetTrend(d, height) {
 		type: d.chart,
 		...height ? { height } : {},
 		strokeWidth: 1.6,
+		yDomain: yDomainOf(d.values),
+		label: fill(tr("Visitors · {range}"), { range: tr(SPANS[cfg.value.range].long) }),
 		series: [{
 			color: Math.max(...d.values) > 0 ? K.accent : "secondary",
 			points: d.values
@@ -3276,7 +3575,7 @@ var widgetRanks = (title, unit, rows) => widgetNode("Column", { gap: 10 }, widge
 }), widgetNode("Spacer"), widgetText(unit, {
 	fontSize: 11,
 	color: "secondary"
-})), rows.slice(0, 3).map((row) => widgetNode("Row", { gap: 8 }, widgetText(row.x || "/", { maxLines: 1 }), widgetNode("Spacer"), widgetText(count(row.y), {
+})), rows.slice(0, 3).map((row) => widgetNode("Row", { gap: 8 }, widgetText(row.x || "—", { maxLines: 1 }), widgetNode("Spacer"), widgetText(count(row.y), {
 	fontWeight: 500,
 	maxLines: 1
 }))));
@@ -3338,6 +3637,7 @@ function widgetSummary(family, d) {
 var notchText = (text, props) => widgetNode("Text", {
 	fontSize: 12,
 	singleLine: true,
+	textColor: NOTCH.text,
 	...props
 }, String(text));
 var notchMark = (size) => widgetNode("Icon", {
@@ -3345,7 +3645,7 @@ var notchMark = (size) => widgetNode("Icon", {
 	width: size,
 	height: size,
 	fontSize: size,
-	textColor: "text"
+	textColor: NOTCH.text
 });
 function notchExpanded(d, live) {
 	if (!d.ready) return widgetNode("Column", {
@@ -3353,7 +3653,7 @@ function notchExpanded(d, live) {
 		fillWidth: true,
 		alignItems: "center"
 	}, notchText(d.message, {
-		textColor: K.muted,
+		textColor: NOTCH.muted,
 		textAlign: "center",
 		singleLine: false
 	}));
@@ -3367,10 +3667,10 @@ function notchExpanded(d, live) {
 		gap: 8,
 		padding: [6, 10],
 		radius: 6,
-		focusRingColor: K.accent,
-		hover: { background: "#ffffff1f" },
-		pressed: { background: "#ffffff33" },
-		background: "#ffffff14",
+		focusRingColor: NOTCH.accent,
+		hover: { background: NOTCH.hover },
+		pressed: { background: NOTCH.press },
+		background: NOTCH.surface,
 		alignItems: "center",
 		fillWidth: true,
 		cursor: "pointer",
@@ -3381,15 +3681,16 @@ function notchExpanded(d, live) {
 	}, notchText(tr("Traffic spike"), {
 		fontSize: 11,
 		fontWeight: 600,
-		textColor: K.up
+		textColor: NOTCH.up
 	}), notchText(spike.siteName, {
 		fontSize: 12,
 		fontWeight: 600,
 		grow: 1,
-		minWidth: 0
+		minWidth: 0,
+		textColor: NOTCH.text
 	}), spike.topPage ? notchText(`${tr("Top page")}: ${pathLabel("path", spike.topPage)}`, {
 		fontSize: 11,
-		textColor: K.muted
+		textColor: NOTCH.muted
 	}) : null) : null, widgetNode("Row", {
 		gap: 8,
 		alignItems: "center",
@@ -3398,13 +3699,14 @@ function notchExpanded(d, live) {
 		fontSize: 13,
 		fontWeight: 600,
 		grow: 1,
-		minWidth: 0
+		minWidth: 0,
+		textColor: NOTCH.text
 	}), live === null ? null : notchText(fill(tr("{n} online"), { n: count(live) }), {
 		fontSize: 11,
-		textColor: live > 0 ? K.up : K.muted
+		textColor: live > 0 ? NOTCH.up : NOTCH.muted
 	}), notchText(SPANS[cfg.value.range].label, {
 		fontSize: 11,
-		textColor: K.muted
+		textColor: NOTCH.muted
 	})), widgetNode("Grid", {
 		columns: 3,
 		gapX: 12,
@@ -3416,10 +3718,11 @@ function notchExpanded(d, live) {
 	}, notchText(m.value, {
 		fontSize: 17,
 		fontWeight: 650,
-		fontFeatures: "tnum"
+		fontFeatures: "tnum",
+		textColor: NOTCH.text
 	}), notchText(m.label, {
 		fontSize: 11,
-		textColor: K.muted
+		textColor: NOTCH.muted
 	})))), d.values && d.values.length > 1 ? widgetNode("Chart", {
 		type: d.chart,
 		height: 56,
@@ -3428,9 +3731,11 @@ function notchExpanded(d, live) {
 		grid: false,
 		hover: false,
 		appear: false,
+		yDomain: yDomainOf(d.values),
+		label: fill(tr("Visitors · {range}"), { range: tr(SPANS[cfg.value.range].long) }),
 		series: [{
 			name: d.metrics[0].label,
-			color: "#5ca7ff",
+			color: NOTCH.accent,
 			points: d.values.map((y, x) => ({
 				x,
 				y: y || 0
@@ -3447,7 +3752,7 @@ function notchTree(d) {
 			trailing: live === null ? null : notchText(count(live), {
 				fontWeight: 650,
 				fontFeatures: "tnum",
-				textColor: live > 0 ? K.up : "text"
+				textColor: live > 0 ? NOTCH.up : NOTCH.text
 			})
 		},
 		minimal: notchMark(15),
@@ -3482,27 +3787,33 @@ function trayContentNode(live) {
 		props: {
 			text: label,
 			fontSize: 12,
-			fontWeight: 600
+			fontWeight: 600,
+			fontFeatures: "tnum"
 		},
 		children: []
 	});
-	if (showChart) children.push({
-		type: "Chart",
-		props: {
-			type: "area",
-			width: 38,
-			height: 16,
-			strokeWidth: 1.5,
-			series: [{
-				name: "24h",
-				points: series.map((y, x) => ({
-					x,
-					y: Number.isFinite(y) ? y : 0
-				}))
-			}]
-		},
-		children: []
-	});
+	if (showChart) {
+		const clean = series.map((y) => Number.isFinite(y) ? y : 0);
+		children.push({
+			type: "Chart",
+			props: {
+				type: "area",
+				width: 38,
+				height: 16,
+				strokeWidth: 1.5,
+				yDomain: yDomainOf(clean),
+				label: fill(tr("Visitors · {range}"), { range: tr(SPANS[0].long) }),
+				series: [{
+					name: "24h",
+					points: clean.map((y, x) => ({
+						x,
+						y
+					}))
+				}]
+			},
+			children: []
+		});
+	}
 	return {
 		type: "Row",
 		props: {
@@ -3518,7 +3829,7 @@ function trayTree() {
 	const live = liveTotal.value;
 	const failed = configured() && Boolean(listErr.value) && sites.value.length === 0;
 	const ready = configured() && live !== null;
-	const title = ready ? String(live) : "";
+	const title = ready ? count(live) : "";
 	const tooltip = ready ? fill(tr(live === 1 ? "{n} visitor online" : "{n} visitors online"), { n: live }) : "Umami";
 	const content = ready ? trayContentNode(live) : void 0;
 	return {
@@ -3551,7 +3862,7 @@ function render(env) {
 	return {
 		tray: trayTree(),
 		panel: panelTree(),
-		notch: notchTree(data),
+		...isLinux() ? {} : { notch: notchTree(data) },
 		widget: {
 			small: widgetSummary("small", data),
 			medium: widgetSummary("medium", data),
@@ -3561,7 +3872,13 @@ function render(env) {
 }
 async function event(name, payload) {
 	if (name === "lifecycle" && payload?.type === "start") {
+		initViews();
 		await Promise.all([initLocale(), initCapabilities()]);
+		return;
+	}
+	if (name === "lifecycle" && payload?.type === "stop") {
+		stop();
+		disposeViews();
 		return;
 	}
 	if (name === "system" && payload?.type === "notification.click" && payload.tag === "live-visitors") {

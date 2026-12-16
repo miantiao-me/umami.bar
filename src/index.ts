@@ -3,17 +3,27 @@ import type { MetrixEnv, MetrixEventPayload } from "./metrix.d.ts";
 import {
   back,
   configured,
-  launch,
-  refreshActive,
   initCapabilities,
   initEndpoints,
+  isLinux,
+  launch,
   launchRefresh,
-  loading,
   loadedAt,
+  loading,
   refresh,
+  refreshActive,
   stale,
+  stop,
 } from "./state.ts";
-import { notchTree, panelTree, trayTree, widgetData, widgetSummary } from "./views.ts";
+import {
+  disposeViews,
+  initViews,
+  notchTree,
+  panelTree,
+  trayTree,
+  widgetData,
+  widgetSummary,
+} from "./views.ts";
 
 export async function scheduled(env: MetrixEnv): Promise<void> {
   initEndpoints(env);
@@ -31,7 +41,7 @@ export function render(env: MetrixEnv) {
   return {
     tray: trayTree(),
     panel: panelTree(),
-    notch: notchTree(data),
+    ...(isLinux() ? {} : { notch: notchTree(data) }),
     widget: {
       small: widgetSummary("small", data),
       medium: widgetSummary("medium", data),
@@ -42,7 +52,13 @@ export function render(env: MetrixEnv) {
 
 export async function event(name: string, payload?: MetrixEventPayload): Promise<void> {
   if (name === "lifecycle" && payload?.type === "start") {
+    initViews();
     await Promise.all([initLocale(), initCapabilities()]);
+    return;
+  }
+  if (name === "lifecycle" && payload?.type === "stop") {
+    stop();
+    disposeViews();
     return;
   }
   if (

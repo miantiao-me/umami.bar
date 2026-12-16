@@ -1,15 +1,29 @@
-import { count, percent } from "../src/format.ts";
 import assert from "node:assert/strict";
 import { afterAll, beforeEach, test, vi } from "vite-plus/test";
 import type { TreeNode } from "../src/bridge.ts";
+import { bucketize, count, pathLabel, percent, SPANS, spanWindow } from "../src/format.ts";
 import { event, render, scheduled } from "../src/index.ts";
-import { notifyDraft, notifyError, patchCfg } from "../src/state.ts";
+import {
+  activeSpike,
+  dashboardURL,
+  loadedAt,
+  notifyDraft,
+  notifyError,
+  openExternalURL,
+  patchCfg,
+  refresh,
+  refreshActive,
+} from "../src/state.ts";
 
-const media = vi.hoisted(() => {
-  const query = Object.assign(new EventTarget(), { matches: false });
-  vi.stubGlobal("matchMedia", () => query);
-  return query;
+const mediaState = vi.hoisted(() => {
+  const darkQuery = Object.assign(new EventTarget(), { matches: false });
+  const motionQuery = Object.assign(new EventTarget(), { matches: false });
+  vi.stubGlobal("matchMedia", (q: string) =>
+    q.includes("reduced-motion") ? motionQuery : darkQuery,
+  );
+  return { darkQuery, motionQuery };
 });
+const media = mediaState.darkQuery;
 
 function collectText(node: TreeNode | string | null | undefined): string {
   if (!node) return "";
@@ -65,11 +79,11 @@ const realSetInterval = globalThis.setInterval;
 function setupHost(options: HostOptions = {}) {
   const storage = new Map<string, string>();
   const notices: NoticeRecord[] = [];
-  const invalidate = vi.fn();
-  const openURL = vi.fn();
-  const togglePanel = vi.fn();
-  const panelOpen = vi.fn(async () => ({ open: true }));
-  const system = vi.fn(async () => options.locale ?? "en-US");
+  const invalidate = vi.fn<() => void>();
+  const openURL = vi.fn<(url: string) => void>();
+  const togglePanel = vi.fn<() => void>();
+  const panelOpen = vi.fn<() => Promise<{ open: boolean }>>(async () => ({ open: true }));
+  const system = vi.fn<() => Promise<string>>(async () => options.locale ?? "en-US");
   const canUseLocale = options.canUseLocale ?? true;
   let notchState = options.notchState ?? "compact";
 
@@ -136,7 +150,114 @@ function getShortcuts(panel: TreeNode): Record<string, () => void> {
   return (panel.props.shortcuts ?? {}) as Record<string, () => void>;
 }
 
+function openSettingsView(panel: TreeNode): void {
+  const btn = findNode(panel, (n) => n.key === "settings");
+  assert.ok(btn && typeof btn.props.onClick === "function", "expected settings button");
+  (btn.props.onClick as () => void)();
+}
+
+function assertCleanUiContract(view: {
+  panel: TreeNode;
+  notch?: {
+    compact?: { leading?: TreeNode; trailing?: TreeNode | null };
+    minimal?: TreeNode;
+    expanded?: TreeNode;
+  };
+  tray?: { content?: TreeNode };
+  widget?: Record<string, TreeNode>;
+}): void {
+  const forbiddenTypes = new Set(["Button", "PrimaryButton", "Select", "Switch", "Divider"]);
+  const checkNode = (node: TreeNode, surface: string): void => {
+    if (surface === "panel" || surface === "notch") {
+      assert.equal(
+        forbiddenTypes.has(node.type),
+        false,
+        `${surface} must not render bare native ${node.type}`,
+      );
+    }
+    if (node.props.shortcuts && typeof node.props.shortcuts === "object") {
+      for (const shortcut of Object.keys(node.props.shortcuts as Record<string, unknown>)) {
+        assert.notEqual(
+          shortcut.toLowerCase().replaceAll(" ", ""),
+          "cmdorctrl+,",
+          "must not bind host CmdOrCtrl+, shortcut",
+        );
+      }
+    }
+    if (node.type === "Chart") {
+      assert.ok(
+        typeof node.props.label === "string" && node.props.label.trim().length > 0,
+        `${surface} Chart must have a non-empty accessible label`,
+      );
+    }
+    if (node.props.disabled) {
+      assert.equal(node.props.hover, undefined, `${surface} disabled node must not define hover`);
+      assert.equal(
+        node.props.pressed,
+        undefined,
+        `${surface} disabled node must not define pressed`,
+      );
+    }
+    if (node.type === "SwitchBase") {
+      assert.equal(
+        node.props.tooltip,
+        undefined,
+        `${surface} SwitchBase should not duplicate row label as tooltip`,
+      );
+    }
+    if (node.type === "ButtonBase") {
+      const tip = typeof node.props.tooltip === "string" ? node.props.tooltip.trim() : "";
+      const visibleText = collectText(node).trim();
+      if (tip && visibleText) {
+        assert.notEqual(tip, visibleText, `${surface} ButtonBase tooltip duplicates visible text`);
+      }
+    }
+    if (node.type === "Text" && typeof node.props.tooltip === "string") {
+      const visibleText = collectText(node).trim();
+      if (visibleText && visibleText.length <= 25) {
+        assert.notEqual(
+          node.props.tooltip.trim(),
+          visibleText,
+          `${surface} Text tooltip duplicates short visible text: ${visibleText}`,
+        );
+      }
+    }
+    for (const child of node.children) {
+      if (typeof child !== "string") checkNode(child, surface);
+    }
+  };
+
+  checkNode(view.panel, "panel");
+  if (view.notch?.expanded) checkNode(view.notch.expanded, "notch");
+  if (view.tray?.content) checkNode(view.tray.content, "tray");
+
+  if (view.widget) {
+    const assertNoCallbacks = (node: TreeNode): void => {
+      for (const [k, v] of Object.entries(node.props)) {
+        assert.notEqual(
+          typeof v,
+          "function",
+          `widget node ${node.type} must not have callback ${k}`,
+        );
+      }
+      if (node.type === "Chart") {
+        assert.ok(
+          typeof node.props.label === "string" && node.props.label.trim().length > 0,
+          "widget Chart must have a non-empty label",
+        );
+      }
+      for (const child of node.children) {
+        if (typeof child !== "string") assertNoCallbacks(child);
+      }
+    };
+    for (const w of Object.values(view.widget)) assertNoCallbacks(w);
+  }
+}
+
 beforeEach(async () => {
+  await event("lifecycle", { type: "stop" });
+  mediaState.darkQuery.matches = false;
+  mediaState.motionQuery.matches = false;
   setupHost();
   patchCfg({
     range: 0,
@@ -145,6 +266,9 @@ beforeEach(async () => {
     customOrder: false,
     notifyEnabled: false,
     notifyThreshold: 100,
+    trayStyle: "sparkline",
+    notchSpikeAlert: true,
+    notchSpikeExpand: false,
   });
   notifyDraft.value = "100";
   notifyError.value = "";
@@ -180,7 +304,7 @@ test("renders connect state, follows app.locale, and rejects password auth on Um
   assert.match(collectText(enView.panel), /Connect to Umami/);
 
   // Umami Cloud with username/password (no API key) fails locally with zero network requests.
-  const fetchSpy = vi.fn();
+  const fetchSpy = vi.fn<typeof fetch>();
   vi.stubGlobal("fetch", fetchSpy);
   setupHost({ password: "cloud-password", locale: "en-US" });
   await event("lifecycle", { type: "start" });
@@ -533,7 +657,7 @@ test("supports hiding websites, custom ordering, and drag reorder preserving hid
   assert.equal(view.tray.title, "11");
 
   // Open settings and hide Beta.
-  getShortcuts(view.panel)["CmdOrCtrl+,"]();
+  openSettingsView(view.panel);
   view = render(env);
   assert.ok(findNode(view.panel, (n) => n.type === "Icon" && n.props.name === "ri:draggable"));
   const betaSwitch = findNode(
@@ -573,7 +697,7 @@ test("supports hiding websites, custom ordering, and drag reorder preserving hid
   const order = findNode(view.panel, (n) => n.key === "order");
   assert.equal(order?.props.value, "custom");
   (order.props.onChange as (value: string) => void)("visitors");
-  (view.panel.props.shortcuts as Record<string, () => void>)["CmdOrCtrl+,"]();
+  openSettingsView(view.panel);
   const mode = findNode(render(env).panel, (n) => n.key === "order-mode");
   assert.equal(mode?.props.value, 0);
   (mode.props.onChange as (index: number) => void)(1);
@@ -644,6 +768,7 @@ test("protects widget totals when site stats are missing and renders Notch state
   );
   assert.doesNotMatch(collectText(view.widget.small), /200/);
   assert.match(collectText(view.panel), /Try again/);
+  assert.ok(view.notch);
   assert.equal(view.notch.expanded, undefined);
   assert.equal(collectText(view.notch.compact.trailing), "10");
   assert.equal(view.notch.minimal.type, "Icon");
@@ -660,7 +785,7 @@ test("protects widget totals when site stats are missing and renders Notch state
   assert.match(collectText(view.widget.large), /docs\.example/);
   assert.doesNotMatch(collectText(view.widget.large), /Bounce rate/);
 
-  assert.ok(view.notch.expanded, "expected expanded notch tree");
+  assert.ok(view.notch?.expanded, "expected expanded notch tree");
   const expandedText = collectText(view.notch.expanded);
   assert.match(expandedText, /2 websites/);
   assert.match(expandedText, /10 online/);
@@ -743,7 +868,7 @@ test("latches silent live-visitor notifications, ignores invalid samples, rearms
 
   // Open settings, test invalid threshold rejection, then enable notifications with threshold 100.
   let view = render(env);
-  getShortcuts(view.panel)["CmdOrCtrl+,"]();
+  openSettingsView(view.panel);
   view = render(env);
 
   const thresholdInput = findNode(
@@ -815,7 +940,7 @@ test("latches silent live-visitor notifications, ignores invalid samples, rearms
 
   // Hiding site B lets site A trigger even when hidden site B fails active polling.
   view = render(env);
-  getShortcuts(view.panel)["CmdOrCtrl+,"]();
+  openSettingsView(view.panel);
   view = render(env);
   const docsSwitch = findNode(
     view.panel,
@@ -827,7 +952,7 @@ test("latches silent live-visitor notifications, ignores invalid samples, rearms
   activeValues = [101, "missing"];
   await scheduled(env);
   assert.equal(host.notices.length, 3);
-  assert.match(String(host.notices[2].options?.body), /Above 100 across 1 visible websites\./);
+  assert.match(String(host.notices[2].options?.body), /Above 100 across 1 visible website\./);
 });
 
 test("translates dynamic error messages and range sparkline labels after locale switches, and keeps personal sites on team failure", async () => {
@@ -902,6 +1027,7 @@ test("translates dynamic error messages and range sparkline labels after locale 
 });
 
 test("keeps the tray on 24 hourly points when starting in the 7D range", async () => {
+  await event("lifecycle", { type: "stop" });
   setupHost({ apiKey: "test-api-key" });
   const units: string[] = [];
   vi.stubGlobal("fetch", async (input: string | URL) => {
@@ -919,10 +1045,7 @@ test("keeps the tray on 24 hourly points when starting in the 7D range", async (
     return Response.json({ pageviews: [], sessions: [] });
   });
   const env = { inputs: { baseURL: "https://umami.example.com" } };
-  vi.resetModules();
-  const { event, render, scheduled } = await import("../src/index.ts");
-  const state = await import("../src/state.ts");
-  state.patchCfg({ range: 1 });
+  patchCfg({ range: 1 });
   Object.assign($metrix, { caniuse: async () => true });
   await event("lifecycle", { type: "start" });
   await scheduled(env);
@@ -935,11 +1058,10 @@ test("keeps the tray on 24 hourly points when starting in the 7D range", async (
 });
 
 test("opens dashboard inputs from the connection prompt", async () => {
+  await event("lifecycle", { type: "stop" });
   setupHost();
-  const open = vi.fn(async () => {});
+  const open = vi.fn<(opts?: { section?: string }) => Promise<void>>(async () => {});
   Object.assign($metrix, { caniuse: async () => true, settings: { open } });
-  vi.resetModules();
-  const { event, render } = await import("../src/index.ts");
   await event("lifecycle", { type: "start" });
   const panel = render({ inputs: {} }).panel;
   const button = findNode(panel, (n) => n.props.label === "Open Settings");
@@ -949,14 +1071,14 @@ test("opens dashboard inputs from the connection prompt", async () => {
 });
 
 test("persists segment choices and links validation to the threshold field", async () => {
+  await event("lifecycle", { type: "stop" });
   const host = setupHost({ apiKey: "fixture-key" });
   Object.assign($metrix, { caniuse: async () => true });
-  vi.resetModules();
-  const { event, render } = await import("../src/index.ts");
   await event("lifecycle", { type: "start" });
   const env = { inputs: { baseURL: "https://analytics.example" } };
-  const shortcuts = render(env).panel.props.shortcuts as Record<string, () => void>;
-  shortcuts["CmdOrCtrl+,"]();
+  const initialPanel = render(env).panel;
+  const shortcuts = initialPanel.props.shortcuts as Record<string, () => void>;
+  openSettingsView(initialPanel);
   const control = (key: string) => {
     const node = findNode(render(env).panel, (n) => n.key === key);
     assert.ok(node, key);
@@ -998,4 +1120,455 @@ test("keeps extreme counts and changes readable in compact views", () => {
   assert.equal(percent(0.00001), "<0.1%");
   assert.equal(count(Infinity), "—");
   assert.equal(percent(NaN), "—");
+});
+
+test("passes UI contracts, round-trips light/dark/light themes, and isolates fixed dark Notch colors", async () => {
+  await event("lifecycle", { type: "stop" });
+  const host = setupHost({ apiKey: "contract-key", notchState: "expanded" });
+  Object.assign($metrix, { caniuse: async () => true });
+  const nowHour = new Date().toISOString().slice(0, 13).replace("T", " ") + ":00:00";
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname === "/api/websites") {
+        return Response.json({
+          count: 2,
+          data: [
+            { id: "a", name: "Blog", domain: "blog.example" },
+            { id: "b", name: "Docs", domain: "docs.example" },
+          ],
+        });
+      }
+      if (url.pathname.endsWith("/stats")) {
+        return Response.json({
+          visitors: { value: 250, prev: 200 },
+          pageviews: { value: 700, prev: 600 },
+          visits: { value: 300, prev: 250 },
+          bounces: { value: 60, prev: 50 },
+          totaltime: { value: 18000, prev: 15000 },
+        });
+      }
+      if (url.pathname.endsWith("/active")) return Response.json({ visitors: 6000 });
+      if (url.pathname.endsWith("/pageviews")) {
+        return Response.json({
+          pageviews: [{ x: nowHour, y: 12 }],
+          sessions: [{ x: nowHour, y: 5 }],
+        });
+      }
+      if (url.pathname.endsWith("/metrics")) {
+        const kind = url.searchParams.get("type");
+        if (kind === "country") return Response.json([{ x: "IS", y: 10 }]);
+        return Response.json([{ x: "/top", y: 20 }]);
+      }
+      return Response.json({});
+    }),
+  );
+
+  await event("lifecycle", { type: "start" });
+  patchCfg({ notifyThreshold: 10, notchSpikeAlert: true });
+  const env = { openMode: "window" as const, inputs: { baseURL: "https://umami.example.com" } };
+  await scheduled(env);
+
+  // Light -> Dark -> Light round-trip on wide window + expanded Notch with active spike.
+  const light1 = render(env);
+  assertCleanUiContract(light1);
+  assert.equal(light1.tray.title, "12k");
+  const trayText = findNode(light1.tray.content, (n) => n.type === "Text");
+  assert.equal(trayText?.props.text, "12k");
+  assert.equal(trayText?.props.fontFeatures, "tnum");
+
+  // Fixed black Notch surface must never leak light-theme dark-text/muted/accent colors in light mode.
+  const forbiddenLightNotchColors = new Set([
+    "#1b1b21",
+    "#62626d",
+    "#107255",
+    "#bb3430",
+    "#2680eb",
+    "#1b1b2112",
+    "#1b1b2122",
+    "#fafafa",
+    "#ffffff", // checked only for background, allowed for textColor
+  ]);
+  const inspectNotchColors = (node: TreeNode): void => {
+    for (const key of ["textColor", "focusRingColor"]) {
+      const val = node.props[key];
+      if (typeof val === "string") {
+        assert.equal(
+          ["#1b1b21", "#62626d", "#107255", "#bb3430", "#2680eb", "text"].includes(val),
+          false,
+          `Notch ${key} leaked theme color: ${val}`,
+        );
+      }
+    }
+    if (typeof node.props.background === "string") {
+      assert.equal(
+        forbiddenLightNotchColors.has(node.props.background),
+        false,
+        `Notch background leaked light color: ${node.props.background}`,
+      );
+    }
+    for (const ch of node.children) {
+      if (typeof ch !== "string") inspectNotchColors(ch);
+    }
+  };
+  assert.ok(light1.notch?.expanded);
+  inspectNotchColors(light1.notch.expanded);
+  if (light1.notch.compact.trailing) inspectNotchColors(light1.notch.compact.trailing);
+  inspectNotchColors(light1.notch.compact.leading);
+
+  // Round-trip light -> dark -> light produces exact match on panel colors.
+  mediaState.darkQuery.matches = true;
+  mediaState.darkQuery.dispatchEvent(new Event("change"));
+  const darkView = render(env);
+  assertCleanUiContract(darkView);
+  assert.equal(darkView.panel.props.theme, "vantablack");
+  assert.notEqual(darkView.panel.props.background, light1.panel.props.background);
+
+  mediaState.darkQuery.matches = false;
+  mediaState.darkQuery.dispatchEvent(new Event("change"));
+  const light2 = render(env);
+  assertCleanUiContract(light2);
+  assert.equal(light2.panel.props.background, light1.panel.props.background);
+  assert.equal(light2.panel.props.textColor, light1.panel.props.textColor);
+
+  // Verify site detail page + Breakdown (no pseudo-hover, readable country via Intl.DisplayNames).
+  const row = findNode(light2.panel, (n) => n.type === "Row" && n.props.label === "Blog");
+  assert.ok(row && typeof row.props.onClick === "function");
+  (row.props.onClick as () => void)();
+  await vi.waitFor(() => {
+    assert.match(collectText(render(env).panel), /Iceland/);
+  });
+  const detailView = render(env);
+  assertCleanUiContract(detailView);
+  const countryBox = findNode(
+    detailView.panel,
+    (n) => n.type === "Box" && collectText(n).includes("Iceland"),
+  );
+  assert.ok(countryBox);
+  assert.equal(countryBox.props.hover, undefined);
+  const countryText = findNode(
+    countryBox,
+    (n) => n.type === "Text" && collectText(n) === "Iceland",
+  );
+  assert.equal(countryText?.props.tooltip, "Iceland (IS)");
+
+  // Settings page also satisfies UI contract.
+  openSettingsView(detailView.panel);
+  assertCleanUiContract(render(env));
+  assert.equal(host.openURL.mock.calls.length, 0);
+});
+
+test("hides Notch surface, settings, and spike expansion on Linux", async () => {
+  await event("lifecycle", { type: "stop" });
+  const setState = vi.fn<() => Promise<string>>(async () => "expanded");
+  setupHost({ apiKey: "linux-key", platform: "linux", notchState: "expanded" });
+  Object.assign($metrix, { caniuse: async () => true, notch: { setState } });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname === "/api/websites") {
+        return Response.json({
+          count: 1,
+          data: [{ id: "a", name: "Blog", domain: "blog.example" }],
+        });
+      }
+      if (url.pathname.endsWith("/stats")) {
+        return Response.json({
+          visitors: { value: 50, prev: 40 },
+          pageviews: { value: 120, prev: 100 },
+          visits: { value: 60, prev: 50 },
+        });
+      }
+      if (url.pathname.endsWith("/active")) return Response.json({ visitors: 200 });
+      return Response.json({ pageviews: [], sessions: [] });
+    }),
+  );
+
+  await event("lifecycle", { type: "start" });
+  patchCfg({ notifyThreshold: 10, notchSpikeAlert: true, notchSpikeExpand: true });
+  const env = { inputs: { baseURL: "https://umami.example.com" } };
+  await scheduled(env);
+  const view = render(env);
+
+  assert.equal("notch" in view, false);
+  assert.equal(activeSpike.value, null);
+  assert.equal(setState.mock.calls.length, 0);
+
+  openSettingsView(view.panel);
+  const settingsView = render(env);
+  assert.equal(
+    findNode(settingsView.panel, (n) => n.key === "notch-spike-enabled"),
+    null,
+  );
+  assert.equal(
+    findNode(settingsView.panel, (n) => n.key === "notch-spike-expand"),
+    null,
+  );
+});
+
+test("adapts Windows wide small and square medium widgets and uses dash for empty rank names", async () => {
+  setupHost({ apiKey: "win-key", platform: "windows" });
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname === "/api/websites") {
+        return Response.json({
+          count: 2,
+          data: [
+            { id: "a", name: "", domain: "" },
+            { id: "b", name: "Docs", domain: "docs.example" },
+          ],
+        });
+      }
+      if (url.pathname.endsWith("/stats")) {
+        return Response.json({
+          visitors: { value: 0, prev: 0 },
+          pageviews: { value: 0, prev: 0 },
+          visits: { value: 0, prev: 0 },
+        });
+      }
+      if (url.pathname.endsWith("/active")) return Response.json({ visitors: 0 });
+      return Response.json({ pageviews: [], sessions: [] });
+    }),
+  );
+
+  const env = { inputs: { baseURL: "https://umami.example.com" } };
+  await scheduled(env);
+  const view = render(env);
+
+  // Windows small card is wide (Row with headline + trend); medium card is square (stacked).
+  assert.equal(
+    typeof view.widget.small.children[1] === "object" && view.widget.small.children[1].type,
+    "Row",
+  );
+  assert.equal(
+    typeof view.widget.medium.children[1] === "object" && view.widget.medium.children[1].type,
+    "Column",
+  );
+  // Empty rank name renders "—" instead of "/".
+  assert.match(collectText(view.widget.large), /—/);
+  assert.doesNotMatch(collectText(view.widget.large), / \/ /);
+
+  // All-zero charts carry a positive yDomain upper bound so flat lines render cleanly.
+  const panelChart = findNode(view.panel, (n) => n.type === "Chart");
+  assert.deepEqual(panelChart?.props.yDomain, [0, 1.08]);
+  const widgetChart = findNode(view.widget.small, (n) => n.type === "Chart");
+  assert.deepEqual(widgetChart?.props.yDomain, [0, 1.08]);
+});
+
+test("bucketizes non-UTC time zones accurately and avoids DST fall-back hour collisions", () => {
+  // Asia/Tokyo (+09:00): 2026-06-15T16:00:00Z is 2026-06-16 01:00 JST (next calendar day).
+  const tokyoNow = new Date("2026-06-16T02:30:00Z"); // 2026-06-16 11:30 JST
+  const [, , dayBuckets] = spanWindow(SPANS[1], tokyoNow, "Asia/Tokyo");
+  const dayCounts = bucketize(
+    [{ x: "2026-06-15T16:00:00Z", y: 42 }],
+    dayBuckets,
+    false,
+    "Asia/Tokyo",
+  );
+  assert.equal(dayCounts.at(-1), 42);
+  assert.equal(
+    dayCounts.slice(0, -1).reduce((a, b) => a + b, 0),
+    0,
+  );
+
+  // America/New_York DST fall-back day (2026-11-01): 01:00 EDT (05:00Z) and 01:00 EST (06:00Z) stay separate.
+  const dstNow = new Date("2026-11-01T07:20:00Z"); // 02:20 EST
+  const [, , dstBuckets] = spanWindow(SPANS[0], dstNow, "America/New_York");
+  const dstByOffset = bucketize(
+    [
+      { x: "2026-11-01T01:00:00-04:00", y: 11 },
+      { x: "2026-11-01T01:00:00-05:00", y: 29 },
+    ],
+    dstBuckets,
+    true,
+    "America/New_York",
+  );
+  assert.equal(dstByOffset[dstByOffset.length - 3], 11);
+  assert.equal(dstByOffset[dstByOffset.length - 2], 29);
+
+  // Wall-clock duplicate 01:00 rows also land in successive physical buckets.
+  const dstByWall = bucketize(
+    [
+      { x: "2026-11-01 01:00:00", y: 7 },
+      { x: "2026-11-01 01:00:00", y: 13 },
+    ],
+    dstBuckets,
+    true,
+    "America/New_York",
+  );
+  assert.equal(dstByWall[dstByWall.length - 3], 7);
+  assert.equal(dstByWall[dstByWall.length - 2], 13);
+});
+
+test("rejects non-HTTP and credential-bearing URLs without issuing fetch or openURL", async () => {
+  const host = setupHost({ apiKey: "url-key" });
+  const fetchSpy = vi.fn<typeof fetch>();
+  vi.stubGlobal("fetch", fetchSpy);
+
+  for (const badURL of [
+    "javascript:alert(1)",
+    "file:///etc/passwd",
+    "ftp://umami.example.com",
+    "https://user:pass@umami.example.com",
+  ]) {
+    const env = { inputs: { baseURL: badURL } };
+    await scheduled(env);
+    const view = render(env);
+    assert.equal(fetchSpy.mock.calls.length, 0, `expected zero fetch calls for ${badURL}`);
+    assert.equal(dashboardURL("site-1"), "");
+    assert.match(collectText(view.panel), /Invalid API endpoint URL\./);
+  }
+
+  openExternalURL("javascript:alert(1)");
+  openExternalURL("https://user:pass@umami.example.com/websites/1");
+  assert.equal(host.openURL.mock.calls.length, 0);
+});
+
+test("handles stale request races, lifecycle stop cleanup, reduced motion, localStorage failures, and 5-minute throttle on partial errors", async () => {
+  await event("lifecycle", { type: "stop" });
+  const host = setupHost({ apiKey: "race-key" });
+  Object.assign($metrix, { caniuse: async () => true });
+  await event("lifecycle", { type: "start" });
+
+  // Stale refresh race: first request resolves after second request; stale data is discarded.
+  let resolveFirst!: (res: Response) => void;
+  let callNum = 0;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname === "/api/websites") {
+        callNum++;
+        if (callNum === 1) {
+          return new Promise<Response>((r) => {
+            resolveFirst = r;
+          });
+        }
+        return Response.json({
+          count: 1,
+          data: [{ id: "fresh", name: "Fresh Site", domain: "fresh.example" }],
+        });
+      }
+      if (url.pathname.endsWith("/stats")) {
+        return Response.json({
+          visitors: { value: 99, prev: 50 },
+          pageviews: { value: 200, prev: 100 },
+          visits: { value: 110, prev: 60 },
+        });
+      }
+      if (url.pathname.endsWith("/active")) return Response.json({ visitors: 4 });
+      return Response.json({ pageviews: [], sessions: [] });
+    }),
+  );
+
+  const env = { inputs: { baseURL: "https://umami.example.com" } };
+  render(env);
+  const firstRun = refresh();
+  const secondRun = refresh();
+  await secondRun;
+  resolveFirst(
+    Response.json({
+      count: 1,
+      data: [{ id: "stale", name: "Stale Site", domain: "stale.example" }],
+    }),
+  );
+  await firstRun;
+  assert.match(collectText(render(env).panel), /Fresh Site/);
+  assert.doesNotMatch(collectText(render(env).panel), /Stale Site/);
+
+  // Reduced motion disables spinner keyframes and chart appearDuration.
+  mediaState.motionQuery.matches = true;
+  mediaState.motionQuery.dispatchEvent(new Event("change"));
+  await Promise.resolve();
+  const reducedView = render(env);
+  const reducedChart = findNode(reducedView.panel, (n) => n.type === "Chart");
+  assert.equal((reducedChart?.props.theme as { appearDuration?: number })?.appearDuration, 0);
+
+  // Switching back to sparkline in 7D range immediately fetches 24h hourly series.
+  let hourlyRefetches = 0;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: string | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/pageviews") && url.searchParams.get("unit") === "hour") {
+        hourlyRefetches++;
+      }
+      if (url.pathname === "/api/websites") {
+        return Response.json({
+          count: 2,
+          data: [
+            { id: "ok", name: "OK", domain: "ok.example" },
+            { id: "broken", name: "Broken", domain: "broken.example" },
+          ],
+        });
+      }
+      if (url.pathname.includes("/broken/")) return new Response("err", { status: 500 });
+      if (url.pathname.endsWith("/stats")) {
+        return Response.json({
+          visitors: { value: 10, prev: 5 },
+          pageviews: { value: 20, prev: 10 },
+          visits: { value: 12, prev: 6 },
+        });
+      }
+      if (url.pathname.endsWith("/active")) return Response.json({ visitors: 2 });
+      return Response.json({ pageviews: [], sessions: [] });
+    }),
+  );
+  patchCfg({ range: 1, trayStyle: "count" });
+  const envPartial = { inputs: { baseURL: "https://umami2.example.com" } };
+  await scheduled(envPartial);
+  // Partial site error still sets loadedAt so 1-minute interval polls active only, not full refresh.
+  assert.ok(loadedAt.value > 0);
+  patchCfg({ trayStyle: "sparkline" });
+  await vi.waitFor(() => assert.ok(hourlyRefetches > 0));
+
+  // localStorage throwing errors never crashes config updates.
+  vi.stubGlobal("localStorage", {
+    getItem: () => {
+      throw new Error("storage blocked");
+    },
+    setItem: () => {
+      throw new Error("quota exceeded");
+    },
+    removeItem: () => {},
+  });
+  assert.doesNotThrow(() => patchCfg({ notifyThreshold: 55 }));
+
+  // locale / caniuse throwing errors degrades gracefully.
+  Object.assign($metrix, {
+    caniuse: async () => {
+      throw new Error("rpc down");
+    },
+    system: async () => {
+      throw new Error("rpc down");
+    },
+  });
+  await assert.doesNotReject(() => event("lifecycle", { type: "start" }));
+  assert.equal(pathLabel("country", "DE").length > 0, true);
+
+  // lifecycle: stop aborts in-flight active requests and detaches matchMedia listeners.
+  const signals: AbortSignal[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((_input: string | URL, init?: RequestInit) => {
+      if (init?.signal) signals.push(init.signal);
+      return new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => reject(new Error("aborted")), { once: true });
+      });
+    }),
+  );
+  const pendingActive = refreshActive();
+  await event("lifecycle", { type: "stop" });
+  await pendingActive;
+  assert.ok(signals.length > 0 && signals.every((sig) => sig.aborted));
+
+  const callsBefore = host.invalidate.mock.calls.length;
+  mediaState.darkQuery.matches = true;
+  mediaState.darkQuery.dispatchEvent(new Event("change"));
+  assert.equal(host.invalidate.mock.calls.length, callsBefore);
 });

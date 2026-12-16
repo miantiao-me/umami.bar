@@ -1,9 +1,9 @@
-<bar protocol-version="0" min-app-version="0.4.1"
+<bar protocol-version="0" min-app-version="0.4.7"
      widget="true"
      notch="true"
      category="analytics"
-     version="1.5.0"
-     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%20428%20389.11%22%3E%3Cg%20data-name%3D%22Layer%202%22%3E%3Cg%20data-name%3D%22Layer%204%22%3E%3Ccircle%20cx%3D%22214.15%22%20cy%3D%22181%22%20r%3D%22171%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2220%22%3E%3C%2Fcircle%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M413%20134.11H15.29a15%2015%200%200%200-15%2015v15.3C.12%20168%200%20171.52%200%20175.11c0%20118.19%2095.81%20214%20214%20214%20116.4%200%20211.1-92.94%20213.93-208.67%200-.44.07-.88.07-1.33v-30a15%2015%200%200%200-15-15%22%3E%3C%2Fpath%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+     version="1.5.1"
+     icon="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%20428%20389.11%22%3E%3Ccircle%20cx%3D%22214.15%22%20cy%3D%22181%22%20r%3D%22171%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-miterlimit%3D%2210%22%20stroke-width%3D%2220%22%3E%3C%2Fcircle%3E%3Cpath%20fill%3D%22currentColor%22%20d%3D%22M413%20134.11H15.29a15%2015%200%200%200-15%2015v15.3C.12%20168%200%20171.52%200%20175.11c0%20118.19%2095.81%20214%20214%20214%20116.4%200%20211.1-92.94%20213.93-208.67%200-.44.07-.88.07-1.33v-30a15%2015%200%200%200-15-15%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E"
      description="Monitor website traffic with Umami Analytics."
      license="Apache-2.0"
      homepage="https://github.com/miantiao-me/umami.bar"
@@ -22,7 +22,6 @@
   <permissions>
     <network origin="{{ inputs.baseURL }}" />
     <network origin="https://api.umami.is" />
-    <network origin="https://umami.is" />
     <network origin="https://esm.sh" />
   </permissions>
 

@@ -88,6 +88,8 @@ export function C(
     const value = props?.[key];
     if (value === null || value === undefined) continue;
     if (key === "key") {
+      // Preserve `key` for Preact's keyed reconciliation and mirror it in `xkey` for the host tree.
+      scalar.key = value;
       scalar.xkey = value;
       continue;
     }
@@ -139,7 +141,13 @@ function domToTree(el: UndomNode | null, usedProps: Set<string>): TreeNode | str
     props[prop] = value;
   }
   for (const attr of el.attributes) {
-    if (attr.name === "xtype" || attr.name === "xprops" || attr.name in props) continue;
+    if (
+      attr.name === "xtype" ||
+      attr.name === "xprops" ||
+      attr.name === "key" ||
+      attr.name in props
+    )
+      continue;
     if (attr.name === "xkey") {
       key = attr.value;
       continue;
